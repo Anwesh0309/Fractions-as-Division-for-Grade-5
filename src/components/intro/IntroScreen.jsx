@@ -93,14 +93,14 @@ export default function IntroScreen() {
           <span className="text-slate-500 font-bold text-xs hidden sm:inline">→</span>
         </div>
 
-        {/* Bottom Row: Play -> Reflect */}
+        {/* Bottom Row: Practice -> Reflect */}
         <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-sm shrink-0">
               🎮
             </div>
             <div className="text-left">
-              <div className="text-xs font-black text-white leading-none">Play</div>
+              <div className="text-xs font-black text-white leading-none">Practice</div>
               <div className="text-[9px] text-slate-400 font-semibold mt-0.5">100 challenges</div>
             </div>
           </div>

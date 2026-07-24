@@ -36,7 +36,7 @@ export default function WorldSelectScreen({ onSelectWorld }) {
       <div className="text-center my-2">
         <h2 className="text-2xl sm:text-3xl font-black text-white flex items-center justify-center gap-2">
           <span>🎮</span>
-          <span>Play – Choose Your World!</span>
+          <span>Practice – Choose Your World!</span>
         </h2>
         <p className="text-xs sm:text-sm font-semibold text-slate-300 mt-1">
           Answer questions in each world. Earn stars and XP!
@@ -85,7 +85,7 @@ export default function WorldSelectScreen({ onSelectWorld }) {
                 {unlocked ? (
                   <button className="px-4 py-1 rounded-full bg-[#ec4899] hover:bg-[#db2777] text-white font-black text-[11px] flex items-center gap-1 shadow-glow-pink transition-transform active:scale-95 cursor-pointer">
                     <span>►</span>
-                    <span>PLAY</span>
+                    <span>PRACTICE</span>
                   </button>
                 ) : (
                   <span className="text-[10px] font-bold text-white/30 uppercase tracking-wider">
