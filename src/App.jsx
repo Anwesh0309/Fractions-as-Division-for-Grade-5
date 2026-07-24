@@ -45,24 +45,20 @@ function MainApp() {
     }
   };
 
-  const showNavBar = currentPhase !== 'intro';
+  const showChrome = currentPhase !== 'intro';
 
   return (
     <div className="h-screen w-screen flex flex-col justify-between overflow-hidden relative bg-[#1a1130]">
-      {/* Background Oversized Math Glyphs */}
-      <div className="bg-glyph top-12 left-10 text-9xl opacity-5">¾</div>
-      <div className="bg-glyph bottom-10 right-10 text-[10rem] opacity-5">7÷4</div>
-      <div className="bg-glyph top-1/3 right-12 text-8xl opacity-5">a/b</div>
-      <div className="bg-glyph bottom-1/3 left-12 text-8xl opacity-5">1 ¾</div>
-
-      {/* Top Persistent Phase Tracker Bar (Hidden during Intro Phase) */}
-      {showNavBar && <PhaseTrackerBar />}
-
-      {/* Header Chrome Controls (Home, Curriculum Badge, Mute) */}
-      <HeaderChrome onOpenOnboarding={() => setIsOnboardingOpen(true)} />
+      {/* Top Persistent Phase Tracker Bar & Header Chrome (Hidden during Intro Phase for clean landing) */}
+      {showChrome && (
+        <>
+          <PhaseTrackerBar />
+          <HeaderChrome onOpenOnboarding={() => setIsOnboardingOpen(true)} />
+        </>
+      )}
 
       {/* Main Phase Viewport Container */}
-      <main className="flex-1 flex flex-col justify-center items-center overflow-hidden z-10 p-2">
+      <main className="flex-1 flex flex-col justify-center items-center overflow-hidden z-10 p-0">
         {renderActivePhase()}
       </main>
 

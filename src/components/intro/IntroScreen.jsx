@@ -1,93 +1,172 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useJourney } from '../../context/JourneyContext';
-import { Sparkles, Play, BookOpen, Cpu, Trophy, ArrowRight } from 'lucide-react';
-import MascotBubble from '../shared/MascotBubble';
+import { Volume2, VolumeX, Sparkles, Target, PieChart, Award, ArrowRight } from 'lucide-react';
+import { setMuteState, isMuted, speakText } from '../../utils/audio';
 
 export default function IntroScreen() {
   const { setCurrentPhase, completePhase } = useJourney();
+  const [muted, setMuted] = useState(isMuted());
+
+  const handleToggleMute = () => {
+    const next = !muted;
+    setMuted(next);
+    setMuteState(next);
+  };
 
   const handleStart = () => {
     completePhase('intro');
     setCurrentPhase('wonder');
   };
 
-  const journeyPhases = [
-    { num: '01', title: 'Wonder', desc: 'Curiosity Scenario', icon: '🤔' },
-    { num: '02', title: 'Story', desc: 'Illustrated Narrative', icon: '📖' },
-    { num: '03', title: 'Simulate', desc: '4 Manipulative Stations', icon: '🍫' },
-    { num: '04', title: 'Play', desc: '10 Themed Worlds', icon: '🎮' },
-    { num: '05', title: 'Reflect', desc: 'Certificate & Scoreboard', icon: '🏆' },
-  ];
+  const handleMascotTap = () => {
+    speakText("Hi! I'm Leo. Ready to divide fairly?");
+  };
 
   return (
-    <div className="flex-1 flex flex-col justify-between items-center px-4 py-2 max-w-4xl mx-auto w-full h-full overflow-hidden select-none">
-      {/* Top Mascot Greeting */}
-      <MascotBubble text="Ready to split things fairly? Join me on a journey to discover how sharing and dividing create fractions!" />
+    <div className="relative w-full h-full flex flex-col items-center justify-between p-4 sm:p-6 overflow-hidden select-none bg-radial from-[#2b1a4a] via-[#1a1130] to-[#0f0a1c] text-white">
+      {/* Floating Oversized Background Numbers */}
+      <div className="bg-glyph top-6 left-16 text-6xl opacity-10 font-black">2</div>
+      <div className="bg-glyph top-8 left-1/3 text-7xl opacity-10 font-black">10</div>
+      <div className="bg-glyph top-5 left-1/2 text-6xl opacity-10 font-black">15</div>
+      <div className="bg-glyph top-10 right-1/3 text-7xl opacity-10 font-black">20</div>
+      <div className="bg-glyph top-6 right-1/4 text-8xl opacity-10 font-black">5</div>
+      <div className="bg-glyph top-8 right-12 text-7xl opacity-10 font-black">50</div>
+      <div className="bg-glyph bottom-12 left-12 text-8xl opacity-10 font-black">¾</div>
+      <div className="bg-glyph bottom-10 right-16 text-9xl opacity-10 font-black">7÷4</div>
 
-      {/* Main Intro Card */}
-      <div className="w-full flex-1 glass-panel rounded-3xl p-6 sm:p-8 flex flex-col justify-between border-2 border-white/20 shadow-glow-purple relative overflow-hidden my-2">
-        {/* Decorative Top Glow */}
-        <div className="absolute -top-20 -right-20 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl" />
-        
-        {/* Curriculum Badge */}
-        <div className="self-center flex items-center gap-1.5 px-4 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-black uppercase tracking-wider mb-2">
-          <Sparkles className="w-3.5 h-3.5 text-[#ffcf4d] animate-pulse" />
+      {/* Top Right Audio Mute Button */}
+      <div className="w-full flex justify-end z-30">
+        <button
+          onClick={handleToggleMute}
+          className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white transition-all shadow-md active:scale-95"
+          title={muted ? "Unmute" : "Mute"}
+        >
+          {muted ? <VolumeX className="w-5 h-5 text-rose-300" /> : <Volume2 className="w-5 h-5 text-emerald-300" />}
+        </button>
+      </div>
+
+      {/* Main Content Container */}
+      <div className="max-w-3xl w-full flex-1 flex flex-col items-center justify-center z-10 text-center space-y-4 my-auto">
+        {/* Top Curriculum Pill Badge */}
+        <div className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-[#2a1d48] border border-white/20 text-amber-300 text-xs font-black tracking-wide shadow-sm">
+          <Sparkles className="w-3.5 h-3.5 text-[#facc15]" />
           <span>Singapore MOE Curriculum · Grade 5</span>
         </div>
 
-        {/* Title */}
-        <div className="text-center my-1">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-white leading-tight">
-            Fractions <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#f5a623] to-[#ffcf4d]">as Division</span>
+        {/* Main Title: Fractions as Division */}
+        <div>
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-none">
+            <span className="text-[#ff6b4a]">Fractions </span>
+            <span className="text-white">as </span>
+            <span className="text-[#facc15]">Division</span>
           </h1>
-          <p className="text-sm sm:text-base font-bold text-amber-200/90 mt-1">
-            Understanding division as equal sharing: <span className="font-black text-white bg-black/40 px-2.5 py-0.5 rounded-lg border border-white/10">a ÷ b = a/b</span>
+          <p className="text-amber-400 font-extrabold text-sm sm:text-base mt-2 tracking-wide">
+            DivideQuest · Equal Sharing Adventure
           </p>
         </div>
 
-        {/* YOUR LEARNING JOURNEY Panel */}
-        <div className="my-2 bg-black/30 rounded-2xl p-4 border border-white/10">
-          <h3 className="text-xs uppercase tracking-widest font-black text-amber-300 mb-2.5 text-center">
-            YOUR LEARNING JOURNEY
-          </h3>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-            {journeyPhases.map((p, idx) => (
-              <div
-                key={idx}
-                className="bg-white/5 rounded-xl p-2.5 border border-white/10 flex items-center gap-2.5"
-              >
-                <div className="text-2xl shrink-0">{p.icon}</div>
-                <div>
-                  <div className="text-xs font-black text-[#ffcf4d]">{p.num}. {p.title}</div>
-                  <div className="text-[11px] text-slate-300 font-semibold leading-tight">{p.desc}</div>
-                </div>
-              </div>
-            ))}
+        {/* Mascot Avatar & Speech Bubble */}
+        <div 
+          onClick={handleMascotTap}
+          className="flex items-center justify-center gap-3 cursor-pointer hover:scale-105 transition-transform my-1"
+        >
+          <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-[#f5a623] to-[#ffcf4d] p-1 shadow-glow-gold shrink-0">
+            <div className="w-full h-full rounded-full bg-[#2b1a4a] flex items-center justify-center text-3xl border border-white/20">
+              🦁
+            </div>
+          </div>
+          <div className="bg-white text-slate-900 px-5 py-2.5 rounded-2xl rounded-tl-none font-black text-sm sm:text-base shadow-xl relative border-2 border-amber-400">
+            Hi! I'm Leo. Ready to divide? 🍕
           </div>
         </div>
 
-        {/* Begin Journey CTA */}
+        {/* Description Paragraph */}
+        <p className="text-sm sm:text-base font-bold text-slate-200/90 max-w-xl mx-auto leading-relaxed">
+          Learn to split numbers into <span className="text-[#facc15] font-black">equal fractions</span>, connect division to mixed numbers, and master sharing scenarios for <span className="text-[#facc15] font-black">Grade 5</span>!
+        </p>
+
+        {/* YOUR LEARNING JOURNEY Container */}
+        <div className="w-full max-w-2xl bg-[#1e143b]/90 border border-white/15 rounded-3xl p-4 sm:p-5 shadow-2xl backdrop-blur-md my-2">
+          <h3 className="text-xs uppercase tracking-widest font-black text-[#facc15] mb-3 text-center">
+            YOUR LEARNING JOURNEY
+          </h3>
+
+          <div className="flex flex-col gap-3">
+            {/* Top Row: Wonder -> Story -> Simulate */}
+            <div className="flex items-center justify-center gap-2 sm:gap-4">
+              <div className="flex items-center gap-2 bg-white/5 px-3 py-2 rounded-xl border border-white/10 text-left">
+                <span className="text-xl">🔮</span>
+                <div>
+                  <div className="text-xs font-black text-white">Wonder</div>
+                  <div className="text-[10px] text-slate-300 font-semibold">A sharing mystery!</div>
+                </div>
+              </div>
+
+              <span className="text-white/40 font-bold text-sm">→</span>
+
+              <div className="flex items-center gap-2 bg-white/5 px-3 py-2 rounded-xl border border-white/10 text-left">
+                <span className="text-xl">📖</span>
+                <div>
+                  <div className="text-xs font-black text-white">Story</div>
+                  <div className="text-[10px] text-slate-300 font-semibold">See division in action</div>
+                </div>
+              </div>
+
+              <span className="text-white/40 font-bold text-sm">→</span>
+
+              <div className="flex items-center gap-2 bg-white/5 px-3 py-2 rounded-xl border border-white/10 text-left">
+                <span className="text-xl">🧪</span>
+                <div>
+                  <div className="text-xs font-black text-white">Simulate</div>
+                  <div className="text-[10px] text-slate-300 font-semibold">4 Interactive labs</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Row: Play -> Reflect */}
+            <div className="flex items-center justify-center gap-4">
+              <div className="flex items-center gap-2 bg-white/5 px-3 py-2 rounded-xl border border-white/10 text-left">
+                <span className="text-xl">🎮</span>
+                <div>
+                  <div className="text-xs font-black text-white">Play</div>
+                  <div className="text-[10px] text-slate-300 font-semibold">100 challenges</div>
+                </div>
+              </div>
+
+              <span className="text-white/40 font-bold text-sm">→</span>
+
+              <div className="flex items-center gap-2 bg-white/5 px-3 py-2 rounded-xl border border-white/10 text-left">
+                <span className="text-xl">📜</span>
+                <div>
+                  <div className="text-xs font-black text-white">Reflect</div>
+                  <div className="text-[10px] text-slate-300 font-semibold">What did you learn?</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Primary CTA Button */}
         <button
           onClick={handleStart}
-          className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-[#f5a623] to-[#ffcf4d] text-slate-950 font-black text-xl shadow-glow-gold hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3 my-2"
+          className="w-full max-w-md py-4 px-8 rounded-2xl bg-gradient-to-r from-[#facc15] to-[#f59e0b] text-slate-950 font-black text-xl shadow-glow-gold hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2 my-2"
         >
-          <Play className="w-6 h-6 fill-slate-950" />
           <span>🚀 Begin Your Journey!</span>
         </button>
 
-        {/* 3 Secondary Cards */}
-        <div className="grid grid-cols-3 gap-3 pt-3 border-t border-white/10 text-center">
-          <div className="bg-white/5 rounded-xl p-2.5 border border-white/5 flex flex-col items-center justify-center">
-            <BookOpen className="w-4 h-4 text-amber-400 mb-1" />
-            <div className="text-xs font-extrabold text-white">Learn & Split</div>
+        {/* 3 Secondary Bottom Cards */}
+        <div className="grid grid-cols-3 gap-3 w-full max-w-lg pt-1">
+          <div className="bg-[#241747]/90 border border-white/10 rounded-2xl p-3 flex flex-col items-center justify-center">
+            <Target className="w-6 h-6 text-pink-400 mb-1" />
+            <span className="text-xs font-extrabold text-white">100 Questions</span>
           </div>
-          <div className="bg-white/5 rounded-xl p-2.5 border border-white/5 flex flex-col items-center justify-center">
-            <Cpu className="w-4 h-4 text-cyan-400 mb-1" />
-            <div className="text-xs font-extrabold text-white">Simulations</div>
+          <div className="bg-[#241747]/90 border border-white/10 rounded-2xl p-3 flex flex-col items-center justify-center">
+            <PieChart className="w-6 h-6 text-amber-400 mb-1" />
+            <span className="text-xs font-extrabold text-white">Equal Sharing</span>
           </div>
-          <div className="bg-white/5 rounded-xl p-2.5 border border-white/5 flex flex-col items-center justify-center">
-            <Trophy className="w-4 h-4 text-pink-400 mb-1" />
-            <div className="text-xs font-extrabold text-white">10 Game Worlds</div>
+          <div className="bg-[#241747]/90 border border-white/10 rounded-2xl p-3 flex flex-col items-center justify-center">
+            <Award className="w-6 h-6 text-yellow-400 mb-1" />
+            <span className="text-xs font-extrabold text-white">Badges & XP</span>
           </div>
         </div>
       </div>
