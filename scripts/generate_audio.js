@@ -63,8 +63,14 @@ for (let w = 1; w <= 10; w++) {
   worldList.forEach(q => questionTexts.push(q.questionText));
 }
 
-// Module static narrations
+// Module static narrations including popup feedback texts
 const staticPhrases = [
+  // Feedback Popups Requested by User
+  "That's Right! Keep it up!",
+  "Not Quite! Let's try again",
+  "That's Right Keep it up",
+  "Not Quite lets try again",
+
   // Wonder Phase Scenarios
   "3 friends (Alex, Emma, and Lucas) want to share 4 chocolate bars equally. How much chocolate does each friend get?",
   "What if the bars can't be split into whole pieces?",
@@ -126,7 +132,6 @@ async function generateAudioFiles() {
 
     const cleanKey = rawText.replace(/[*_#✨💡🎉🍕🍫🎀🧃🍞🐔📏🔢🌴🏰]/g, '').trim();
 
-    // Check if file already exists to avoid redundant downloads
     if (fs.existsSync(filePath) && fs.statSync(filePath).size > 1000) {
       audioMap[cleanKey] = fileName;
       continue;
@@ -170,7 +175,7 @@ async function generateAudioFiles() {
 
   const mapFileContent = `// Auto-generated audio lookup map\nexport const audioMap = ${JSON.stringify(audioMap, null, 2)};\n`;
   fs.writeFileSync(path.join(__dirname, '../src/utils/audioMap.js'), mapFileContent);
-  console.log("100 Questions & Module audio generation script finished successfully!");
+  console.log("Audio generation script finished successfully!");
 }
 
 generateAudioFiles().catch(err => console.error("Generation error:", err));

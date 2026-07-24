@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { PartyPopper, RefreshCw } from 'lucide-react';
+import { speakText, stopAudio } from '../../utils/audio';
 
 export default function FeedbackModal({
   isOpen,
@@ -11,15 +11,23 @@ export default function FeedbackModal({
   autoCloseMs = 3000
 }) {
   useEffect(() => {
-    if (isOpen && autoCloseMs) {
-      const timer = setTimeout(() => {
-        if (onClose) onClose();
-      }, autoCloseMs);
-      return () => clearTimeout(timer);
+    if (isOpen) {
+      stopAudio();
+      const popupText = isCorrect ? "That's Right! Keep it up!" : "Not Quite! Let's try again";
+      speakText(popupText);
+
+      if (autoCloseMs) {
+        const timer = setTimeout(() => {
+          if (onClose) onClose();
+        }, autoCloseMs);
+        return () => clearTimeout(timer);
+      }
     }
-  }, [isOpen, autoCloseMs, onClose]);
+  }, [isOpen, isCorrect, autoCloseMs, onClose]);
 
   if (!isOpen) return null;
+
+  const displayTitle = isCorrect ? "That's Right! Keep it up! 🎉" : "Not Quite! Let's try again 🥺";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in select-none">
@@ -46,7 +54,7 @@ export default function FeedbackModal({
 
         {/* Title */}
         <h3 className="text-2xl font-black mb-2 text-white drop-shadow-md">
-          {title || (isCorrect ? "Correct! 🎉" : "Not quite!")}
+          {displayTitle}
         </h3>
 
         {/* Explanation Text */}
@@ -63,7 +71,7 @@ export default function FeedbackModal({
         </div>
 
         <p className="text-[10px] text-white/60 uppercase font-black tracking-widest mt-4">
-          Auto-switching in 3s...
+          Auto-switching...
         </p>
       </div>
     </div>

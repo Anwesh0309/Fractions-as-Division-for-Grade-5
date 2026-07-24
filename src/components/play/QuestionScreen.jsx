@@ -67,18 +67,16 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
 
     if (isCorrect) {
       setCorrectCount(prev => prev + 1);
-      speakText("Correct!");
       setFeedback({
         isCorrect: true,
-        title: "Correct! 🎉",
+        title: "That's Right! Keep it up! 🎉",
         explanationSteps: [`The answer is: ${currentQuestion.correctAnswer}`]
       });
     } else {
       if (hearts > 1) {
-        speakText("Not quite!");
         setFeedback({
           isCorrect: false,
-          title: "Not quite!",
+          title: "Not Quite! Let's try again 🥺",
           explanationSteps: [`Correct answer is ${currentQuestion.correctAnswer}`]
         });
       }
