@@ -1,11 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import FractionDisplay from '../../shared/FractionDisplay';
 import { divideToFraction, randInt } from '../../../engine/fractionMath';
-import { Sparkles, RefreshCw, CheckCircle } from 'lucide-react';
+import { simulateStations } from '../../../data/simulateContent';
+import { Sparkles, RefreshCw } from 'lucide-react';
 
-export default function FractionSliderStation({ onAnswerSubmit }) {
-  const [dividend, setDividend] = useState(8);
-  const [divisor, setDivisor] = useState(6);
+export default function FractionSliderStation({ questionIndex = 0, onAnswerSubmit }) {
+  const stationData = simulateStations[2];
+  const qConfig = stationData.questions[questionIndex] || stationData.questions[0];
+
+  const [dividend, setDividend] = useState(qConfig.dividend);
+  const [divisor, setDivisor] = useState(qConfig.divisor);
+
+  useEffect(() => {
+    setDividend(qConfig.dividend);
+    setDivisor(qConfig.divisor);
+  }, [questionIndex]);
 
   const res = divideToFraction(dividend, divisor);
 
@@ -16,12 +25,12 @@ export default function FractionSliderStation({ onAnswerSubmit }) {
 
   const getStatusChip = () => {
     if (res.rawNumerator !== res.numerator && res.rawDenominator !== res.denominator) {
-      return { text: "⚠️ Simplify further!", color: "bg-amber-500/20 border-amber-400 text-amber-300" };
+      return { text: "⚠️ Simplify further!", color: "bg-amber-500/20 border-amber-400 text-amber-300", dot: "bg-amber-400" };
     }
     if (res.isMixed) {
-      return { text: "✨ Express as a mixed number!", color: "bg-gradient-to-r from-amber-500/30 to-gold-500/30 border-amber-400 text-[#ffcf4d]" };
+      return { text: "✨ Express as a mixed number!", color: "bg-amber-500/20 border-amber-400 text-[#facc15]", dot: "bg-[#facc15]" };
     }
-    return { text: "✅ Already in simplest form!", color: "bg-emerald-500/20 border-emerald-400 text-emerald-300" };
+    return { text: "✅ Already in simplest form!", color: "bg-emerald-500/20 border-emerald-400 text-emerald-300", dot: "bg-emerald-400" };
   };
 
   const status = getStatusChip();
@@ -30,12 +39,12 @@ export default function FractionSliderStation({ onAnswerSubmit }) {
     if (onAnswerSubmit) {
       onAnswerSubmit({
         isCorrect: true,
-        title: "Fraction Slider Verified!",
+        title: "Correct! 🎉",
         explanationSteps: [
-          `Division expression: ${dividend} ÷ ${divisor}`,
+          `Division: ${dividend} ÷ ${divisor}`,
           `Fraction form: ${dividend}/${divisor}`,
-          `Simplified form: ${res.numerator}/${res.denominator}`,
-          res.isMixed ? `Mixed number form: ${res.whole} ${res.remainderNumerator}/${res.remainderDenominator}` : `Whole number form: ${res.whole}`
+          `Simplified: ${res.numerator}/${res.denominator}`,
+          res.isMixed ? `Mixed number: ${res.whole} ${res.remainderNumerator}/${res.remainderDenominator}` : `Whole number: ${res.whole}`
         ],
         correctAnswer: res.isMixed ? `${res.whole} ${res.remainderNumerator}/${res.remainderDenominator}` : `${res.numerator}/${res.denominator}`
       });
@@ -43,11 +52,16 @@ export default function FractionSliderStation({ onAnswerSubmit }) {
   };
 
   return (
-    <div className="w-full flex-1 flex flex-col justify-between items-center space-y-3">
-      {/* Dual Sliders */}
-      <div className="w-full grid grid-cols-2 gap-4 bg-black/40 p-4 rounded-2xl border border-white/10">
+    <div className="w-full flex-1 flex flex-col justify-between items-center space-y-3 max-w-2xl mx-auto">
+      {/* Question Label */}
+      <div className="text-xs uppercase font-extrabold text-[#facc15] tracking-wider">
+        {qConfig.label}
+      </div>
+
+      {/* Dual Sliders matching Screenshot 3 */}
+      <div className="w-full grid grid-cols-2 gap-4 bg-black/40 p-3.5 rounded-2xl border border-white/10">
         <div>
-          <label className="text-xs uppercase font-extrabold text-[#ffcf4d] flex justify-between">
+          <label className="text-xs uppercase font-extrabold text-[#facc15] flex justify-between">
             <span>Dividend (a): {dividend}</span>
           </label>
           <input
@@ -74,34 +88,35 @@ export default function FractionSliderStation({ onAnswerSubmit }) {
         </div>
       </div>
 
-      {/* Live Updating Fraction Display */}
-      <div className="w-full bg-[#150b28] p-6 rounded-2xl border border-white/15 text-center flex flex-col items-center justify-center min-h-[140px]">
+      {/* Live Fraction Display */}
+      <div className="w-full bg-[#140b28] p-5 rounded-2xl border border-white/15 text-center flex flex-col items-center justify-center min-h-[140px] shadow-inner">
         <div className="text-3xl sm:text-4xl font-black text-white flex items-center justify-center gap-4">
           <span>{dividend} ÷ {divisor}</span>
           <span className="text-amber-400 font-bold">=</span>
-          <FractionDisplay numerator={dividend} denominator={divisor} size="xl" colorClass="text-[#ffcf4d]" />
+          <FractionDisplay numerator={dividend} denominator={divisor} size="xl" colorClass="text-[#facc15]" />
           <span className="text-emerald-400 font-bold">=</span>
           <FractionDisplay whole={res.whole} numerator={res.remainderNumerator} denominator={res.remainderDenominator} size="xl" colorClass="text-emerald-400" />
         </div>
       </div>
 
-      {/* Status Chip & Submit Controls */}
-      <div className="w-full bg-black/40 border border-white/10 rounded-2xl p-3 flex items-center justify-between">
-        <div className={`px-4 py-1.5 rounded-full border text-xs font-black uppercase tracking-wider ${status.color}`}>
-          {status.text}
+      {/* Bottom Status Chip & Action Controls matching Screenshot 3 */}
+      <div className="w-full bg-black/40 border border-white/10 rounded-2xl p-2.5 flex items-center justify-between">
+        <div className={`px-3 py-1 rounded-full border text-xs font-black flex items-center gap-1.5 ${status.color}`}>
+          <span className={`w-2 h-2 rounded-full ${status.dot} animate-pulse`} />
+          <span>{status.text}</span>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             onClick={handleNewNumber}
-            className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1"
+            className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1 transition-colors"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>New Number</span>
           </button>
           <button
             onClick={handleSubmit}
-            className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 text-xs font-black hover:brightness-110 shadow-sm"
+            className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 text-xs font-black hover:brightness-110 shadow-md transition-all active:scale-95"
           >
             Check Answer
           </button>

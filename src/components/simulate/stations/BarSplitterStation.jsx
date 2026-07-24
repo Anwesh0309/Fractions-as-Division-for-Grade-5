@@ -1,11 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import FractionDisplay from '../../shared/FractionDisplay';
 import { divideToFraction, randInt } from '../../../engine/fractionMath';
-import { Sparkles, RefreshCw, CheckCircle2 } from 'lucide-react';
+import { simulateStations } from '../../../data/simulateContent';
+import { Sparkles, RefreshCw } from 'lucide-react';
 
-export default function BarSplitterStation({ onAnswerSubmit }) {
-  const [dividend, setDividend] = useState(7);
-  const [divisor, setDivisor] = useState(4);
+export default function BarSplitterStation({ questionIndex = 0, onAnswerSubmit }) {
+  const stationData = simulateStations[0];
+  const qConfig = stationData.questions[questionIndex] || stationData.questions[0];
+
+  const [dividend, setDividend] = useState(qConfig.dividend);
+  const [divisor, setDivisor] = useState(qConfig.divisor);
+
+  useEffect(() => {
+    setDividend(qConfig.dividend);
+    setDivisor(qConfig.divisor);
+  }, [questionIndex]);
 
   const res = divideToFraction(dividend, divisor);
 
@@ -18,11 +27,10 @@ export default function BarSplitterStation({ onAnswerSubmit }) {
     if (onAnswerSubmit) {
       onAnswerSubmit({
         isCorrect: true,
-        title: "Bar Model Splitter Verified!",
+        title: "Correct! 🎉",
         explanationSteps: [
-          `Total bar length: ${dividend} whole units`,
-          `Divided into ${divisor} equal parts`,
-          `Each equal part = ${dividend} ÷ ${divisor} = ${res.numerator}/${res.denominator} = ${res.whole} ${res.remainderNumerator}/${res.remainderDenominator}`
+          `${dividend} whole bar units divided into ${divisor} equal parts gives:`,
+          `${dividend} ÷ ${divisor} = ${res.numerator}/${res.denominator} = ${res.whole} ${res.remainderNumerator}/${res.remainderDenominator}`
         ],
         correctAnswer: `${res.whole} ${res.remainderNumerator}/${res.remainderDenominator}`
       });
@@ -30,9 +38,14 @@ export default function BarSplitterStation({ onAnswerSubmit }) {
   };
 
   return (
-    <div className="w-full flex-1 flex flex-col justify-between items-center space-y-4 max-w-2xl mx-auto">
+    <div className="w-full flex-1 flex flex-col justify-between items-center space-y-3 max-w-2xl mx-auto">
+      {/* Question Subtitle / Label */}
+      <div className="text-xs uppercase font-extrabold text-[#facc15] tracking-wider">
+        {qConfig.label}
+      </div>
+
       {/* Sliders Container */}
-      <div className="w-full grid grid-cols-2 gap-4 bg-black/40 p-4 rounded-2xl border border-white/10">
+      <div className="w-full grid grid-cols-2 gap-4 bg-black/40 p-3.5 rounded-2xl border border-white/10">
         <div>
           <label className="text-xs uppercase font-extrabold text-[#facc15] flex justify-between">
             <span>Dividend (Bar Length): {dividend}</span>
@@ -61,8 +74,8 @@ export default function BarSplitterStation({ onAnswerSubmit }) {
         </div>
       </div>
 
-      {/* Visual Bar Splitter */}
-      <div className="w-full bg-[#140b28] p-5 rounded-2xl border border-white/15 text-center flex flex-col items-center justify-center min-h-[140px] shadow-inner">
+      {/* Visual Bar Splitter Area */}
+      <div className="w-full bg-[#140b28] p-4 rounded-2xl border border-white/15 text-center flex flex-col items-center justify-center min-h-[140px] shadow-inner">
         <div className="text-xs font-black text-slate-300 mb-2">
           {dividend} Whole Bar Units Partitioned into {divisor} Equal Parts:
         </div>
@@ -71,7 +84,7 @@ export default function BarSplitterStation({ onAnswerSubmit }) {
           {Array.from({ length: divisor }).map((_, idx) => (
             <div
               key={idx}
-              className="bg-amber-500/20 border-2 border-amber-400 rounded-xl p-2.5 flex flex-col items-center justify-center shadow-md"
+              className="bg-amber-500/20 border-2 border-amber-400 rounded-xl p-2 flex flex-col items-center justify-center shadow-md"
             >
               <span className="text-[10px] text-amber-200 font-bold mb-0.5">Part {idx + 1}</span>
               <FractionDisplay numerator={dividend} denominator={divisor} size="sm" colorClass="text-[#facc15]" />
@@ -87,13 +100,12 @@ export default function BarSplitterStation({ onAnswerSubmit }) {
         </div>
       </div>
 
-      {/* Status Bar & Action Controls */}
-      <div className="w-full bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[#facc15]" />
-          <span className="text-xs sm:text-sm font-black text-amber-200">
-            {dividend} ÷ {divisor} = {res.numerator}/{res.denominator} ({res.whole} {res.remainderNumerator}/{res.remainderDenominator})
-          </span>
+      {/* Bottom Status Chip & Action Controls matching Screenshot 3 */}
+      <div className="w-full bg-black/40 border border-white/10 rounded-2xl p-2.5 flex items-center justify-between">
+        {/* Left Status Chip matching screenshot 3 (red/yellow/green indicator dot) */}
+        <div className="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-black flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+          <span>Express as a fraction: {dividend} ÷ {divisor} = {res.numerator}/{res.denominator}</span>
         </div>
 
         <div className="flex items-center gap-2">
