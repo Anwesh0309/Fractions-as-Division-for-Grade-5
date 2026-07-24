@@ -47,7 +47,10 @@ function MainApp() {
   const showChrome = currentPhase !== 'intro';
 
   return (
-    <div className="h-screen w-screen flex flex-col justify-between overflow-hidden relative bg-radial from-[#2c1454] via-[#180a38] to-[#0d0422]">
+    <div
+      className="h-screen w-screen flex flex-col justify-between overflow-hidden relative select-none"
+      style={{ background: 'radial-gradient(ellipse at 50% 30%, #341c66 0%, #211145 55%, #120729 100%)' }}
+    >
       {/* Floating Translucent Number Watermarks matching screenshot */}
       <div className="bg-glyph top-6 left-12 text-7xl">54</div>
       <div className="bg-glyph top-8 left-1/4 text-6xl">91</div>
