@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { fixed100Questions } from '../src/data/fixed100Questions.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -16,22 +17,54 @@ function formatForPronunciation(text) {
     .replace(/\b2 ½\b/g, "2 and a half")
     .replace(/\b1 ⅔\b/g, "1 and 2 thirds")
     .replace(/\b2 ¼\b/g, "2 and 1 fourth")
+    .replace(/\b3 ¾\b/g, "3 and 3 fourths")
+    .replace(/\b3 ¼\b/g, "3 and 1 fourth")
+    .replace(/\b2 ⅔\b/g, "2 and 2 thirds")
+    .replace(/\b3 ⅔\b/g, "3 and 2 thirds")
+    .replace(/\b3 ⅓\b/g, "3 and 1 third")
+    .replace(/\b2 ⅘\b/g, "2 and 4 fifths")
+    .replace(/\b3 ½\b/g, "3 and a half")
+    .replace(/\b4 ¼\b/g, "4 and 1 fourth")
+    .replace(/\b4 ¾\b/g, "4 and 3 fourths")
+    .replace(/\b4 ½\b/g, "4 and a half")
+    .replace(/\b5 ⅓\b/g, "5 and 1 third")
+    .replace(/\b2 ⅗\b/g, "2 and 3 fifths")
+    .replace(/\b2 ⅖\b/g, "2 and 2 fifths")
+    .replace(/\b4 ⅔\b/g, "4 and 2 thirds")
+    .replace(/\b3 ⅘\b/g, "3 and 4 fifths")
+    .replace(/\b5 ½\b/g, "5 and a half")
+    .replace(/\b5 ¼\b/g, "5 and 1 fourth")
     .replace(/\b7\/4\b/g, "7 fourths")
     .replace(/\b9\/4\b/g, "9 fourths")
     .replace(/\b5\/3\b/g, "5 thirds")
     .replace(/\b3\/5\b/g, "3 fifths")
-    .replace(/\b1\/3\b/g, "one third")
-    .replace(/\b1\/6\b/g, "one sixth")
+    .replace(/\b2\/5\b/g, "2 fifths")
+    .replace(/\b4\/7\b/g, "4 sevenths")
     .replace(/\b1\/2\b/g, "one half")
+    .replace(/\b6\/7\b/g, "6 sevenths")
+    .replace(/\b8\/5\b/g, "8 fifths")
+    .replace(/\b3\/8\b/g, "3 eighths")
     .replace(/\b1\/4\b/g, "one fourth")
+    .replace(/\b1\/6\b/g, "one sixth")
+    .replace(/\b1\/8\b/g, "one eighth")
+    .replace(/\b1\/9\b/g, "one ninth")
+    .replace(/\b2\/3\b/g, "2 thirds")
+    .replace(/\b1\/3\b/g, "one third")
     .replace(/ ÷ /g, " divided by ")
     .replace(/ = /g, " equals ")
     .replace(/\ba ÷ b = a\/b\b/g, "a divided by b equals a over b")
     .trim();
 }
 
-// Complete list of module phrases for pre-generated ElevenLabs audio
-const phrasesToGenerate = [
+// Compile all 100 questions from fixed100Questions
+const questionTexts = [];
+for (let w = 1; w <= 10; w++) {
+  const worldList = fixed100Questions[w] || [];
+  worldList.forEach(q => questionTexts.push(q.questionText));
+}
+
+// Module static narrations
+const staticPhrases = [
   // Wonder Phase Scenarios
   "3 friends (Alex, Emma, and Lucas) want to share 4 chocolate bars equally. How much chocolate does each friend get?",
   "What if the bars can't be split into whole pieces?",
@@ -71,14 +104,10 @@ const phrasesToGenerate = [
   "Outstanding fair-sharing! You mastered Fractions as Division!",
   "Good start! Try again to improve!",
   "Journey Complete!",
-  "All 10 Worlds Complete!",
-
-  // Common Question Hints & Explanations
-  "Remember: a ÷ b is written directly as the fraction a/b.",
-  "Dividing whole numbers means numerator is the dividend and denominator is the divisor.",
-  "Convert improper fraction to mixed number by dividing numerator by denominator.",
-  "Great detective work! Step correctly identified."
+  "All 10 Worlds Complete!"
 ];
+
+const phrasesToGenerate = Array.from(new Set([...questionTexts, ...staticPhrases]));
 
 async function generateAudioFiles() {
   const outputDir = path.join(__dirname, '../public/assets/audio');
@@ -87,13 +116,21 @@ async function generateAudioFiles() {
   }
 
   const audioMap = {};
-  console.log(`Starting ElevenLabs TTS Audio Generation with Voice ID ${VOICE_ID}...`);
+  console.log(`Starting ElevenLabs TTS Generation for ${phrasesToGenerate.length} phrases with Voice ID ${VOICE_ID}...`);
 
   for (let i = 0; i < phrasesToGenerate.length; i++) {
     const rawText = phrasesToGenerate[i];
     const spokenText = formatForPronunciation(rawText);
     const fileName = `narration_${i + 1}.mp3`;
     const filePath = path.join(outputDir, fileName);
+
+    const cleanKey = rawText.replace(/[*_#✨💡🎉🍕🍫🎀🧃🍞🐔📏🔢🌴🏰]/g, '').trim();
+
+    // Check if file already exists to avoid redundant downloads
+    if (fs.existsSync(filePath) && fs.statSync(filePath).size > 1000) {
+      audioMap[cleanKey] = fileName;
+      continue;
+    }
 
     console.log(`Generating audio [${i + 1}/${phrasesToGenerate.length}]: "${spokenText.substring(0, 35)}..."`);
 
@@ -118,7 +155,7 @@ async function generateAudioFiles() {
       if (response.ok) {
         const buffer = await response.arrayBuffer();
         fs.writeFileSync(filePath, Buffer.from(buffer));
-        audioMap[rawText.replace(/[*_#✨💡🎉🍕🍫🎀🧃🍞🐔📏🔢🌴🏰]/g, '').trim()] = fileName;
+        audioMap[cleanKey] = fileName;
         console.log(`Saved: ${fileName}`);
       } else {
         const errText = await response.text();
@@ -128,12 +165,12 @@ async function generateAudioFiles() {
       console.error(`Error generating item ${i + 1}:`, e.message);
     }
 
-    await new Promise(r => setTimeout(r, 400));
+    await new Promise(r => setTimeout(r, 350));
   }
 
   const mapFileContent = `// Auto-generated audio lookup map\nexport const audioMap = ${JSON.stringify(audioMap, null, 2)};\n`;
   fs.writeFileSync(path.join(__dirname, '../src/utils/audioMap.js'), mapFileContent);
-  console.log("Audio generation script finished successfully!");
+  console.log("100 Questions & Module audio generation script finished successfully!");
 }
 
 generateAudioFiles().catch(err => console.error("Generation error:", err));
