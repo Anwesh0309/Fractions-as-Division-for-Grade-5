@@ -1,21 +1,30 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useJourney } from '../../context/JourneyContext';
 import { wonderHooks } from '../../data/wonderBank';
 import { Sparkles, RefreshCw } from 'lucide-react';
-import { speakText } from '../../utils/audio';
+import { speakText, stopAudio } from '../../utils/audio';
 
 export default function WonderScreen() {
   const { completePhase } = useJourney();
   const [hookIndex, setHookIndex] = useState(0);
   const currentHook = wonderHooks[hookIndex] || wonderHooks[0];
 
+  useEffect(() => {
+    if (currentHook) {
+      speakText(currentHook.scenarioText);
+    }
+    return () => {
+      stopAudio(); // Stop audio when leaving WonderScreen
+    };
+  }, [hookIndex]);
+
   const handleNextHook = () => {
     const nextIdx = (hookIndex + 1) % wonderHooks.length;
     setHookIndex(nextIdx);
-    speakText(wonderHooks[nextIdx].scenarioText);
   };
 
   const handleInvestigate = () => {
+    stopAudio();
     completePhase('wonder');
   };
 
@@ -53,7 +62,7 @@ export default function WonderScreen() {
       <div className="w-full max-w-xl glass-panel bg-[#231745]/90 border border-white/15 rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-between text-center shadow-2xl relative my-2">
         <button
           onClick={handleNextHook}
-          className="absolute top-4 right-4 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-300 transition-all active:scale-95"
+          className="absolute top-4 right-4 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-300 transition-all active:scale-95 cursor-pointer"
           title="Try another scenario"
         >
           <RefreshCw className="w-4 h-4" />

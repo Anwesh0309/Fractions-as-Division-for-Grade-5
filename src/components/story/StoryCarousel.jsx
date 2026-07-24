@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useJourney } from '../../context/JourneyContext';
 import { storyArcs } from '../../data/storyContent';
 import StoryPanel from './StoryPanel';
-import { speakText } from '../../utils/audio';
+import { speakText, stopAudio } from '../../utils/audio';
 
 export default function StoryCarousel() {
   const { completePhase } = useJourney();
@@ -17,9 +17,13 @@ export default function StoryCarousel() {
     if (currentPanel) {
       speakText(currentPanel.paragraph);
     }
+    return () => {
+      stopAudio(); // Stop audio when slide or screen changes
+    };
   }, [panelIndex]);
 
   const handleNext = () => {
+    stopAudio();
     if (panelIndex < totalPanels - 1) {
       setPanelIndex(panelIndex + 1);
     } else {
@@ -28,6 +32,7 @@ export default function StoryCarousel() {
   };
 
   const handlePrev = () => {
+    stopAudio();
     if (panelIndex > 0) {
       setPanelIndex(panelIndex - 1);
     }
@@ -72,8 +77,11 @@ export default function StoryCarousel() {
           {currentArc.panels.map((_, idx) => (
             <button
               key={idx}
-              onClick={() => setPanelIndex(idx)}
-              className={`w-2.5 h-2.5 rounded-full transition-all ${
+              onClick={() => {
+                stopAudio();
+                setPanelIndex(idx);
+              }}
+              className={`w-2.5 h-2.5 rounded-full transition-all cursor-pointer ${
                 idx === panelIndex
                   ? 'bg-[#facc15] scale-125 shadow-glow-gold'
                   : 'bg-white/30 hover:bg-white/60'
@@ -82,12 +90,11 @@ export default function StoryCarousel() {
           ))}
         </div>
 
-        {/* Instant Single-Click Next / Go to Simulation Button */}
         <button
           onClick={handleNext}
           className="px-6 py-2 rounded-full bg-gradient-to-r from-[#facc15] to-[#f59e0b] text-slate-950 font-black text-sm shadow-glow-gold hover:scale-105 active:scale-95 transition-all flex items-center gap-1 cursor-pointer"
         >
-          <span>{panelIndex === totalPanels - 1 ? 'Go to Simulation 🚀' : 'Next'}</span>
+          <span>{panelIndex === totalPanels - 1 ? 'Go to Simulate 🚀' : 'Next'}</span>
           <span>›</span>
         </button>
       </div>

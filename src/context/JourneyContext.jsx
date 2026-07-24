@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { stopAudio } from '../utils/audio';
 
 const JourneyContext = createContext();
 
@@ -29,7 +30,6 @@ const PHASE_SEQUENCE = {
 };
 
 export function JourneyProvider({ children }) {
-  // Clear any existing localStorage progress on entry
   useEffect(() => {
     localStorage.removeItem('intellia_unlocked_phases');
     localStorage.removeItem('intellia_completed_phases');
@@ -44,8 +44,10 @@ export function JourneyProvider({ children }) {
     A: false, B: false, C: false, D: false
   });
 
-  // Instant single-click phase completion & navigation handler
+  // Instant single-click phase completion & navigation handler with audio interruption
   const completePhase = (phaseKey) => {
+    stopAudio(); // Stop any ongoing audio narration immediately when phase completes
+
     const nextPhase = PHASE_SEQUENCE[phaseKey];
 
     setCompletedPhases(prev => ({ ...prev, [phaseKey]: true }));
@@ -58,6 +60,7 @@ export function JourneyProvider({ children }) {
 
   const navigateToPhase = (phaseKey) => {
     if (unlockedPhases[phaseKey] || phaseKey === 'intro') {
+      stopAudio(); // Stop any ongoing audio narration immediately when user switches phase
       setCurrentPhaseState(phaseKey);
     }
   };
@@ -74,6 +77,7 @@ export function JourneyProvider({ children }) {
   };
 
   const resetJourney = () => {
+    stopAudio();
     setCurrentPhaseState('intro');
     setUnlockedPhases(INITIAL_UNLOCKS);
     setCompletedPhases(INITIAL_COMPLETIONS);

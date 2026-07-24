@@ -6,6 +6,7 @@ import BarSplitterStation from './stations/BarSplitterStation';
 import PizzaFairShareStation from './stations/PizzaFairShareStation';
 import FractionSliderStation from './stations/FractionSliderStation';
 import SpotTheSlipUpStation from './stations/SpotTheSlipUpStation';
+import { stopAudio } from '../../utils/audio';
 
 export default function SimulateScreen() {
   const { completePhase, markStationVisited, simulateStationsVisited } = useJourney();
@@ -18,17 +19,20 @@ export default function SimulateScreen() {
   const currentStation = simulateStations.find(s => s.id === activeTab) || simulateStations[0];
 
   const handleTabChange = (tabId) => {
+    stopAudio();
     setActiveTab(tabId);
     setQuestionIndex(0);
     markStationVisited(tabId);
   };
 
   const handleAnswerSubmit = (feedbackData) => {
+    stopAudio();
     setFeedback(feedbackData);
     markStationVisited(activeTab);
   };
 
   const handlePopupCloseAndAutoAdvance = () => {
+    stopAudio();
     setFeedback(null);
 
     if (questionIndex < 2) {
@@ -46,6 +50,7 @@ export default function SimulateScreen() {
   };
 
   const handleNextStation = () => {
+    stopAudio();
     if (activeStationIndex < stationIds.length - 1) {
       handleTabChange(stationIds[activeStationIndex + 1]);
     } else {
@@ -54,6 +59,7 @@ export default function SimulateScreen() {
   };
 
   const handlePrevStation = () => {
+    stopAudio();
     if (activeStationIndex > 0) {
       handleTabChange(stationIds[activeStationIndex - 1]);
     }

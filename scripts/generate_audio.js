@@ -30,12 +30,19 @@ function formatForPronunciation(text) {
 
 // Complete list of module phrases for pre-generated ElevenLabs audio
 const phrasesToGenerate = [
-  // Wonder Phase
+  // Wonder Phase Scenarios
   "3 friends (Alex, Emma, and Lucas) want to share 4 chocolate bars equally. How much chocolate does each friend get?",
   "What if the bars can't be split into whole pieces?",
   "Mia has 7 metres of colorful ribbon to decorate 4 gift boxes equally. How much ribbon does each gift box receive?",
+  "Will each box get more or less than 1 metre of ribbon?",
   "Oliver baked 5 fresh blueberry pies to share among 2 school picnic tables. How many pies does each table get?",
+  "Can we divide 5 wholes by 2 without any leftovers?",
   "Noah has 3 litres of fresh orange juice to pour equally into 5 tall glasses. How much juice goes into each glass?",
+  "Is each glass filled more or less than 1 full litre?",
+  "Sophia and Ethan have 9 square meters of garden plot to split into 4 equal planting sections. What is the area of each section?",
+  "How do we write 9 ÷ 4 as a fraction and mixed number?",
+  "Mason has 1/2 of a large pizza and wants to share it equally with his friend Ava. What fraction of the whole pizza does each friend get?",
+  "What happens when you divide a fraction by a whole number?",
   "Hmm... I wonder...",
 
   // Story Phase

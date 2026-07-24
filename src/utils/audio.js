@@ -2,12 +2,40 @@ import { audioMap } from './audioMap';
 
 let currentAudio = null;
 let isAudioMuted = false;
+let pausedAudioInfo = null;
 
 export function setMuteState(muted) {
   isAudioMuted = muted;
-  if (muted && currentAudio) {
-    currentAudio.pause();
-    currentAudio = null;
+
+  if (muted) {
+    // Save state on mute
+    if (currentAudio) {
+      try {
+        pausedAudioInfo = {
+          src: currentAudio.src,
+          currentTime: currentAudio.currentTime
+        };
+        currentAudio.pause();
+      } catch (e) {
+        // ignore
+      }
+    }
+  } else {
+    // Resume state on unmute
+    if (pausedAudioInfo && pausedAudioInfo.src) {
+      try {
+        const audio = new Audio(pausedAudioInfo.src);
+        audio.currentTime = pausedAudioInfo.currentTime || 0;
+        currentAudio = audio;
+        audio.play().catch(err => console.warn("Unmute play error:", err));
+        audio.onended = () => {
+          if (currentAudio === audio) currentAudio = null;
+          pausedAudioInfo = null;
+        };
+      } catch (e) {
+        console.warn("Resume audio error:", e);
+      }
+    }
   }
 }
 
@@ -15,20 +43,21 @@ export function isMuted() {
   return isAudioMuted;
 }
 
-// Stop any currently playing audio immediately to guarantee NO OVERLAP
+// Stop any currently playing audio immediately to guarantee NO OVERLAP when skipping sections/phases
 export function stopAudio() {
+  pausedAudioInfo = null;
   if (currentAudio) {
     try {
       currentAudio.pause();
       currentAudio.currentTime = 0;
     } catch (e) {
-      // ignore pause error
+      // ignore
     }
     currentAudio = null;
   }
 }
 
-// Formatter for natural math pronunciation
+// Formatter for natural ElevenLabs math pronunciation
 function formatForPronunciation(text) {
   if (!text) return "";
   return text
@@ -50,10 +79,12 @@ function formatForPronunciation(text) {
 }
 
 export async function speakText(text, onEndCallback) {
-  if (isAudioMuted || !text) return;
+  if (!text) return;
   
   // 1. Immediately stop any currently playing audio track to prevent any overlap
   stopAudio();
+
+  if (isAudioMuted) return;
 
   const cleanText = text.replace(/[*_#✨💡🎉🍕🍫🎀🧃🍞🐔📏🔢🌴🏰]/g, '').trim();
 
