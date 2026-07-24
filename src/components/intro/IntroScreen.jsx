@@ -14,7 +14,7 @@ export default function IntroScreen() {
       <div className="my-1">
         <span className="px-4 py-1 rounded-full bg-white/10 border border-white/15 text-slate-200 text-[11px] font-bold tracking-wider inline-flex items-center gap-1.5 shadow-sm">
           <span className="text-amber-400">✨</span>
-          <span>Singapore MOE Curriculum · Grade 5</span>
+          <span>Grade 5 - Fractions and Divisions Adventure</span>
         </span>
       </div>
 
