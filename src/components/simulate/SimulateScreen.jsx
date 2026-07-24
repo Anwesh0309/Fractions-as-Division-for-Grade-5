@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useJourney } from '../../context/JourneyContext';
 import { simulateStations } from '../../data/simulateContent';
 import FeedbackModal from '../shared/FeedbackModal';
@@ -6,7 +6,7 @@ import BarSplitterStation from './stations/BarSplitterStation';
 import PizzaFairShareStation from './stations/PizzaFairShareStation';
 import FractionSliderStation from './stations/FractionSliderStation';
 import SpotTheSlipUpStation from './stations/SpotTheSlipUpStation';
-import { stopAudio } from '../../utils/audio';
+import { speakText, stopAudio } from '../../utils/audio';
 
 export default function SimulateScreen() {
   const { completePhase, markStationVisited, simulateStationsVisited } = useJourney();
@@ -17,6 +17,15 @@ export default function SimulateScreen() {
   const stationIds = ['A', 'B', 'C', 'D'];
   const activeStationIndex = stationIds.indexOf(activeTab);
   const currentStation = simulateStations.find(s => s.id === activeTab) || simulateStations[0];
+
+  // Trigger narration for current station subtitle
+  useEffect(() => {
+    stopAudio();
+    if (currentStation) {
+      speakText(currentStation.subtitle);
+    }
+    return () => stopAudio();
+  }, [activeTab]);
 
   const handleTabChange = (tabId) => {
     stopAudio();

@@ -1,12 +1,21 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useGame } from '../../context/GameContext';
 import { useJourney } from '../../context/JourneyContext';
 import { worldsList } from '../../data/worlds';
 import { Lock, Trophy } from 'lucide-react';
+import { speakText, stopAudio } from '../../utils/audio';
 
 export default function WorldSelectScreen({ onSelectWorld }) {
   const { worldScores } = useGame();
   const { completePhase } = useJourney();
+
+  useEffect(() => {
+    stopAudio();
+    speakText("Now you have entered in the worlds zone. Here you will find 10 different worlds with 10 different questions!");
+    return () => {
+      stopAudio();
+    };
+  }, []);
 
   const isWorldUnlocked = (worldId) => {
     if (worldId === 1) return true;
@@ -17,6 +26,7 @@ export default function WorldSelectScreen({ onSelectWorld }) {
   const all10Completed = worldsList.every(w => worldScores[w.id] && worldScores[w.id].correct >= 4);
 
   const handleFinishPlayPhase = () => {
+    stopAudio();
     completePhase('play');
   };
 
@@ -42,7 +52,12 @@ export default function WorldSelectScreen({ onSelectWorld }) {
           return (
             <div
               key={world.id}
-              onClick={() => unlocked && onSelectWorld(world.id)}
+              onClick={() => {
+                if (unlocked) {
+                  stopAudio();
+                  onSelectWorld(world.id);
+                }
+              }}
               className={`w-full aspect-[4/3.8] rounded-2xl p-3 flex flex-col items-center justify-between text-center relative border transition-all shadow-xl ${
                 unlocked
                   ? 'bg-[#231745]/90 border-white/20 hover:border-[#f5a623] cursor-pointer hover:scale-105'

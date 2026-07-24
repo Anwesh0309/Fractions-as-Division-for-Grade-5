@@ -5,7 +5,7 @@ import { worldsList } from '../../data/worlds';
 import HUD from './HUD';
 import AnswerTile from './AnswerTile';
 import FeedbackModal from '../shared/FeedbackModal';
-import { speakText } from '../../utils/audio';
+import { speakText, stopAudio } from '../../utils/audio';
 
 export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }) {
   const { hearts, recordAnswer, finishWorldAttempt, resetSingleWorld, resetWorldState, worldScores } = useGame();
@@ -31,8 +31,17 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
   const currentQuestion = questions[currentIndex];
 
   useEffect(() => {
+    stopAudio();
+    if (currentQuestion) {
+      speakText(currentQuestion.questionText);
+    }
+    return () => stopAudio();
+  }, [currentIndex, worldId, questions]);
+
+  useEffect(() => {
     if (hearts <= 0 && !isOutOfHearts) {
       setIsOutOfHearts(true);
+      stopAudio();
       speakText("Out of hearts! Teleporting to world list.");
       setFeedback({
         isCorrect: false,
@@ -49,6 +58,7 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
 
   const handleTileClick = (option, idx) => {
     if (isAnswered) return;
+    stopAudio();
     setSelectedOptionIndex(idx);
     setIsAnswered(true);
 
@@ -76,6 +86,7 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
   };
 
   const advanceToNext = () => {
+    stopAudio();
     setFeedback(null);
 
     if (isOutOfHearts) {
@@ -102,13 +113,16 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
 
   return (
     <div className="flex-1 flex flex-col justify-between items-center w-full h-full overflow-hidden select-none z-10 px-4 py-2">
-      {/* HUD Header with onBackToWorlds button */}
+      {/* HUD Header */}
       <HUD
         questionIndex={currentIndex}
         totalQuestions={questions.length}
         worldName={world.name}
         starsCount={worldScores[worldId]?.stars || 0}
-        onBackToWorlds={onBackToWorlds}
+        onBackToWorlds={() => {
+          stopAudio();
+          if (onBackToWorlds) onBackToWorlds();
+        }}
       />
 
       {/* Main Question Card */}

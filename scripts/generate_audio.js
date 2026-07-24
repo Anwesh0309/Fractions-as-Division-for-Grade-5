@@ -15,6 +15,7 @@ function formatForPronunciation(text) {
     .replace(/\b1 ¾\b/g, "1 and 3 fourths")
     .replace(/\b2 ½\b/g, "2 and a half")
     .replace(/\b1 ⅔\b/g, "1 and 2 thirds")
+    .replace(/\b2 ¼\b/g, "2 and 1 fourth")
     .replace(/\b7\/4\b/g, "7 fourths")
     .replace(/\b9\/4\b/g, "9 fourths")
     .replace(/\b5\/3\b/g, "5 thirds")
@@ -22,6 +23,7 @@ function formatForPronunciation(text) {
     .replace(/\b1\/3\b/g, "one third")
     .replace(/\b1\/6\b/g, "one sixth")
     .replace(/\b1\/2\b/g, "one half")
+    .replace(/\b1\/4\b/g, "one fourth")
     .replace(/ ÷ /g, " divided by ")
     .replace(/ = /g, " equals ")
     .replace(/\ba ÷ b = a\/b\b/g, "a divided by b equals a over b")
@@ -50,6 +52,15 @@ const phrasesToGenerate = [
   "Alex lays the ribbon out and divides it into 4 equal lengths using a bar model. Each box receives 7/4 metres — which is more than 1 whole metre!",
   "Mia notices that 7/4 can be grouped into 1 whole metre and 3/4 of another metre. So 7/4 is equal to 1 ¾ metres per box!",
   "Alex writes the number sentence: 7 ÷ 4 = 7/4 = 1 ¾. He celebrates discovering the rule: division always gives us a fraction!",
+
+  // Simulate Phase Station Subtitles
+  "Drag the slider — watch the equal bar partition update live!",
+  "Share whole pizzas fairly among friends and inspect leftover slices!",
+  "Drag the slider — watch the fraction update live!",
+  "Find the conceptual error in the worked math problem!",
+
+  // World Selection Entry Narration
+  "Now you have entered in the worlds zone. Here you will find 10 different worlds with 10 different questions!",
 
   // Feedback & Celebrations
   "Correct! 🎉",
