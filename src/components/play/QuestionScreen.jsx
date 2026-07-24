@@ -64,7 +64,6 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
         explanationSteps: [`The answer is: ${currentQuestion.correctAnswer}`]
       });
     } else {
-      // Handled by hearts useEffect if hearts reach 0
       if (hearts > 1) {
         speakText("Not quite!");
         setFeedback({
@@ -79,7 +78,6 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
   const advanceToNext = () => {
     setFeedback(null);
 
-    // If out of hearts popup completed -> Teleport to World List & Reset Lost World
     if (isOutOfHearts) {
       resetSingleWorld(worldId);
       if (onBackToWorlds) onBackToWorlds();
@@ -92,7 +90,6 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
     if (currentIndex < questions.length - 1) {
       setCurrentIndex(prev => prev + 1);
     } else {
-      // Completed all 10 questions!
       const finalCorrect = correctCount + (questions[currentIndex]?.options[selectedOptionIndex]?.isCorrect ? 1 : 0);
       if (finalCorrect >= 4) {
         finishWorldAttempt(worldId, finalCorrect, questions.length);
@@ -105,12 +102,13 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
 
   return (
     <div className="flex-1 flex flex-col justify-between items-center w-full h-full overflow-hidden select-none z-10 px-4 py-2">
-      {/* HUD Header */}
+      {/* HUD Header with onBackToWorlds button */}
       <HUD
         questionIndex={currentIndex}
         totalQuestions={questions.length}
         worldName={world.name}
         starsCount={worldScores[worldId]?.stars || 0}
+        onBackToWorlds={onBackToWorlds}
       />
 
       {/* Main Question Card */}
@@ -136,7 +134,7 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
         </div>
       </div>
 
-      {/* Feedback Popup Modal with 1s for answers, 3s for Out of Hearts */}
+      {/* Feedback Popup Modal */}
       <FeedbackModal
         isOpen={!!feedback}
         isCorrect={feedback?.isCorrect}
