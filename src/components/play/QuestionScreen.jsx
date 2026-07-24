@@ -17,6 +17,7 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
   const [isAnswered, setIsAnswered] = useState(false);
   const [correctCount, setCorrectCount] = useState(0);
   const [feedback, setFeedback] = useState(null);
+  const [isOutOfHearts, setIsOutOfHearts] = useState(false);
 
   useEffect(() => {
     resetWorldState();
@@ -24,18 +25,23 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
     setQuestions(generated);
     setCurrentIndex(0);
     setCorrectCount(0);
+    setIsOutOfHearts(false);
   }, [worldId]);
 
   const currentQuestion = questions[currentIndex];
 
   useEffect(() => {
-    if (hearts <= 0) {
-      // User lost all 3 hearts!
-      // Teleport back to World List & reset ONLY the ongoing lost world state
-      resetSingleWorld(worldId);
-      if (onBackToWorlds) {
-        onBackToWorlds();
-      }
+    if (hearts <= 0 && !isOutOfHearts) {
+      setIsOutOfHearts(true);
+      speakText("Out of hearts! Teleporting to world list.");
+      setFeedback({
+        isCorrect: false,
+        title: "Out of Hearts! 💔",
+        explanationSteps: [
+          `You lost all 3 hearts in ${world.name}.`,
+          `Teleporting back to World List in 3 seconds...`
+        ]
+      });
     }
   }, [hearts]);
 
@@ -58,29 +64,39 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
         explanationSteps: [`The answer is: ${currentQuestion.correctAnswer}`]
       });
     } else {
-      speakText("Not quite!");
-      setFeedback({
-        isCorrect: false,
-        title: "Not quite!",
-        explanationSteps: [`Correct answer is ${currentQuestion.correctAnswer}`]
-      });
+      // Handled by hearts useEffect if hearts reach 0
+      if (hearts > 1) {
+        speakText("Not quite!");
+        setFeedback({
+          isCorrect: false,
+          title: "Not quite!",
+          explanationSteps: [`Correct answer is ${currentQuestion.correctAnswer}`]
+        });
+      }
     }
   };
 
   const advanceToNext = () => {
     setFeedback(null);
+
+    // If out of hearts popup completed -> Teleport to World List & Reset Lost World
+    if (isOutOfHearts) {
+      resetSingleWorld(worldId);
+      if (onBackToWorlds) onBackToWorlds();
+      return;
+    }
+
     setIsAnswered(false);
     setSelectedOptionIndex(null);
 
     if (currentIndex < questions.length - 1) {
       setCurrentIndex(prev => prev + 1);
     } else {
-      // Completed all 10 questions of the world!
+      // Completed all 10 questions!
       const finalCorrect = correctCount + (questions[currentIndex]?.options[selectedOptionIndex]?.isCorrect ? 1 : 0);
       if (finalCorrect >= 4) {
         finishWorldAttempt(worldId, finalCorrect, questions.length);
       } else {
-        // Did not reach 4 correct answers -> Reset ongoing world
         resetSingleWorld(worldId);
       }
       if (onBackToWorlds) onBackToWorlds();
@@ -120,7 +136,7 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
         </div>
       </div>
 
-      {/* Feedback Popup Modal with 1-Second Auto-Switching */}
+      {/* Feedback Popup Modal with 1s for answers, 3s for Out of Hearts */}
       <FeedbackModal
         isOpen={!!feedback}
         isCorrect={feedback?.isCorrect}
@@ -128,7 +144,7 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
         explanationSteps={feedback?.explanationSteps}
         correctAnswer={feedback?.correctAnswer}
         onClose={advanceToNext}
-        autoCloseMs={1000}
+        autoCloseMs={isOutOfHearts ? 3000 : 1000}
       />
     </div>
   );

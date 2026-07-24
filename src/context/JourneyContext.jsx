@@ -21,26 +21,13 @@ const INITIAL_COMPLETIONS = {
 };
 
 export function JourneyProvider({ children }) {
+  // Always reset to intro phase on fresh entry
   const [currentPhase, setCurrentPhase] = useState('intro');
-  const [unlockedPhases, setUnlockedPhases] = useState(() => {
-    const saved = localStorage.getItem('intellia_unlocked_phases_v2');
-    return saved ? JSON.parse(saved) : INITIAL_UNLOCKS;
-  });
-  const [completedPhases, setCompletedPhases] = useState(() => {
-    const saved = localStorage.getItem('intellia_completed_phases_v2');
-    return saved ? JSON.parse(saved) : INITIAL_COMPLETIONS;
-  });
+  const [unlockedPhases, setUnlockedPhases] = useState(INITIAL_UNLOCKS);
+  const [completedPhases, setCompletedPhases] = useState(INITIAL_COMPLETIONS);
   const [simulateStationsVisited, setSimulateStationsVisited] = useState({
     A: false, B: false, C: false, D: false
   });
-
-  useEffect(() => {
-    localStorage.setItem('intellia_unlocked_phases_v2', JSON.stringify(unlockedPhases));
-  }, [unlockedPhases]);
-
-  useEffect(() => {
-    localStorage.setItem('intellia_completed_phases_v2', JSON.stringify(completedPhases));
-  }, [completedPhases]);
 
   const completePhase = (phaseKey) => {
     setCompletedPhases(prev => ({ ...prev, [phaseKey]: true }));
