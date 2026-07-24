@@ -20,8 +20,16 @@ const INITIAL_COMPLETIONS = {
   reflect: false
 };
 
+const PHASE_SEQUENCE = {
+  intro: 'wonder',
+  wonder: 'story',
+  story: 'simulate',
+  simulate: 'play',
+  play: 'reflect'
+};
+
 export function JourneyProvider({ children }) {
-  // Clear any existing localStorage progress on entry so user starts 100% fresh
+  // Clear any existing localStorage progress on entry
   useEffect(() => {
     localStorage.removeItem('intellia_unlocked_phases');
     localStorage.removeItem('intellia_completed_phases');
@@ -29,33 +37,28 @@ export function JourneyProvider({ children }) {
     localStorage.removeItem('intellia_completed_phases_v2');
   }, []);
 
-  const [currentPhase, setCurrentPhase] = useState('intro');
+  const [currentPhase, setCurrentPhaseState] = useState('intro');
   const [unlockedPhases, setUnlockedPhases] = useState(INITIAL_UNLOCKS);
   const [completedPhases, setCompletedPhases] = useState(INITIAL_COMPLETIONS);
   const [simulateStationsVisited, setSimulateStationsVisited] = useState({
     A: false, B: false, C: false, D: false
   });
 
+  // Instant single-click phase completion & navigation handler
   const completePhase = (phaseKey) => {
+    const nextPhase = PHASE_SEQUENCE[phaseKey];
+
     setCompletedPhases(prev => ({ ...prev, [phaseKey]: true }));
-    
-    // Sequential Unlock Next Phase
-    if (phaseKey === 'intro') {
-      setUnlockedPhases(prev => ({ ...prev, wonder: true }));
-    } else if (phaseKey === 'wonder') {
-      setUnlockedPhases(prev => ({ ...prev, story: true }));
-    } else if (phaseKey === 'story') {
-      setUnlockedPhases(prev => ({ ...prev, simulate: true }));
-    } else if (phaseKey === 'simulate') {
-      setUnlockedPhases(prev => ({ ...prev, play: true }));
-    } else if (phaseKey === 'play') {
-      setUnlockedPhases(prev => ({ ...prev, reflect: true }));
+
+    if (nextPhase) {
+      setUnlockedPhases(prev => ({ ...prev, [nextPhase]: true }));
+      setCurrentPhaseState(nextPhase);
     }
   };
 
   const navigateToPhase = (phaseKey) => {
-    if (unlockedPhases[phaseKey]) {
-      setCurrentPhase(phaseKey);
+    if (unlockedPhases[phaseKey] || phaseKey === 'intro') {
+      setCurrentPhaseState(phaseKey);
     }
   };
 
@@ -71,7 +74,7 @@ export function JourneyProvider({ children }) {
   };
 
   const resetJourney = () => {
-    setCurrentPhase('intro');
+    setCurrentPhaseState('intro');
     setUnlockedPhases(INITIAL_UNLOCKS);
     setCompletedPhases(INITIAL_COMPLETIONS);
     setSimulateStationsVisited({ A: false, B: false, C: false, D: false });

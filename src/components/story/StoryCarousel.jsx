@@ -5,7 +5,7 @@ import StoryPanel from './StoryPanel';
 import { speakText } from '../../utils/audio';
 
 export default function StoryCarousel() {
-  const { setCurrentPhase, completePhase } = useJourney();
+  const { completePhase } = useJourney();
   const [arcIndex, setArcIndex] = useState(0);
   const [panelIndex, setPanelIndex] = useState(0);
 
@@ -24,7 +24,6 @@ export default function StoryCarousel() {
       setPanelIndex(panelIndex + 1);
     } else {
       completePhase('story');
-      setCurrentPhase('simulate');
     }
   };
 
@@ -56,21 +55,19 @@ export default function StoryCarousel() {
 
       {/* 3. Bottom Navigation Controls (Back, Dots, Next) */}
       <div className="w-full flex items-center justify-between mt-3 px-1">
-        {/* Back Button */}
         <button
           onClick={handlePrev}
           disabled={panelIndex === 0}
           className={`px-5 py-2 rounded-full font-bold text-sm transition-all border border-white/10 flex items-center gap-1 ${
             panelIndex === 0
               ? 'opacity-30 cursor-not-allowed bg-[#241846] text-white/40'
-              : 'bg-[#241846] text-white/80 hover:text-white hover:bg-white/20 active:scale-95'
+              : 'bg-[#241846] text-white/80 hover:text-white hover:bg-white/20 active:scale-95 cursor-pointer'
           }`}
         >
           <span>‹</span>
           <span>Back</span>
         </button>
 
-        {/* 4 Pagination Dots */}
         <div className="flex items-center gap-2">
           {currentArc.panels.map((_, idx) => (
             <button
@@ -85,12 +82,12 @@ export default function StoryCarousel() {
           ))}
         </div>
 
-        {/* Next Button */}
+        {/* Instant Single-Click Next / Go to Simulation Button */}
         <button
           onClick={handleNext}
-          className="px-6 py-2 rounded-full bg-gradient-to-r from-[#facc15] to-[#f59e0b] text-slate-950 font-black text-sm shadow-glow-gold hover:scale-105 active:scale-95 transition-all flex items-center gap-1"
+          className="px-6 py-2 rounded-full bg-gradient-to-r from-[#facc15] to-[#f59e0b] text-slate-950 font-black text-sm shadow-glow-gold hover:scale-105 active:scale-95 transition-all flex items-center gap-1 cursor-pointer"
         >
-          <span>{panelIndex === totalPanels - 1 ? 'Go to Simulate 🚀' : 'Next'}</span>
+          <span>{panelIndex === totalPanels - 1 ? 'Go to Simulation 🚀' : 'Next'}</span>
           <span>›</span>
         </button>
       </div>

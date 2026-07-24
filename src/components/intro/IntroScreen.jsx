@@ -2,11 +2,10 @@ import React from 'react';
 import { useJourney } from '../../context/JourneyContext';
 
 export default function IntroScreen() {
-  const { completePhase, setCurrentPhase } = useJourney();
+  const { completePhase } = useJourney();
 
   const handleBeginJourney = () => {
     completePhase('intro');
-    setCurrentPhase('wonder');
   };
 
   return (
@@ -57,7 +56,6 @@ export default function IntroScreen() {
 
         {/* Top Row: Wonder -> Story -> Simulate -> */}
         <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-4">
-          {/* Wonder Node */}
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-sm shrink-0">
               🔍
@@ -70,7 +68,6 @@ export default function IntroScreen() {
 
           <span className="text-slate-500 font-bold text-xs">→</span>
 
-          {/* Story Node */}
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-sm shrink-0">
               📖
@@ -83,7 +80,6 @@ export default function IntroScreen() {
 
           <span className="text-slate-500 font-bold text-xs">→</span>
 
-          {/* Simulate Node */}
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-sm shrink-0">
               🧪
@@ -99,7 +95,6 @@ export default function IntroScreen() {
 
         {/* Bottom Row: Play -> Reflect */}
         <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-          {/* Play Node */}
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-sm shrink-0">
               🎮
@@ -112,7 +107,6 @@ export default function IntroScreen() {
 
           <span className="text-slate-500 font-bold text-xs">→</span>
 
-          {/* Reflect Node */}
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-sm shrink-0">
               📋
@@ -125,17 +119,17 @@ export default function IntroScreen() {
         </div>
       </div>
 
-      {/* 6. Gold Pill CTA Button matching screenshot */}
+      {/* 6. Single-click Gold Pill CTA Button */}
       <div className="my-2">
         <button
           onClick={handleBeginJourney}
-          className="py-3.5 px-10 rounded-full bg-gradient-to-r from-amber-400 via-[#f5a623] to-pink-500 text-slate-950 font-black text-lg shadow-glow-gold hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
+          className="py-3.5 px-10 rounded-full bg-gradient-to-r from-amber-400 via-[#f5a623] to-pink-500 text-slate-950 font-black text-lg shadow-glow-gold hover:scale-105 active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
         >
           <span>🚀 Begin Your Journey!</span>
         </button>
       </div>
 
-      {/* 7. 3 Secondary Feature Cards at Bottom matching screenshot */}
+      {/* 7. 3 Secondary Feature Cards */}
       <div className="grid grid-cols-3 gap-3 sm:gap-4 w-full max-w-md mx-auto my-2">
         <div className="bg-[#1c1238]/90 border border-white/10 p-3.5 rounded-2xl flex flex-col items-center justify-center text-center shadow-lg">
           <span className="text-2xl mb-1">🎯</span>
