@@ -3,12 +3,12 @@ export const simulateStations = [
     id: "A",
     name: "Bar Splitter",
     icon: "🍫",
-    subtitle: "Drag the slider — watch the equal bar partition update live!",
+    subtitle: "Drag the slider to partition whole bars into equal fraction pieces!",
     instruction: "Split the whole bars equally and see how a ÷ b becomes a fraction!",
     questions: [
-      { id: "a_q1", dividend: 7, divisor: 4, label: "Question 1 of 3: Split 7 whole bars among 4 parts" },
-      { id: "a_q2", dividend: 9, divisor: 5, label: "Question 2 of 3: Split 9 whole bars among 5 parts" },
-      { id: "a_q3", dividend: 11, divisor: 3, label: "Question 3 of 3: Split 11 whole bars among 3 parts" }
+      { id: "a_q1", targetDividend: 7, targetDivisor: 4, initDividend: 5, initDivisor: 2, label: "Question 1 of 3: Set sliders to partition 7 bars into 4 parts" },
+      { id: "a_q2", targetDividend: 9, targetDivisor: 5, initDividend: 6, initDivisor: 3, label: "Question 2 of 3: Set sliders to partition 9 bars into 5 parts" },
+      { id: "a_q3", targetDividend: 11, targetDivisor: 3, initDividend: 4, initDivisor: 2, label: "Question 3 of 3: Set sliders to partition 11 bars into 3 parts" }
     ]
   },
   {
@@ -18,9 +18,9 @@ export const simulateStations = [
     subtitle: "Share whole pizzas fairly among friends and inspect leftover slices!",
     instruction: "Distribute pizzas to friends and see how leftovers become fractions!",
     questions: [
-      { id: "b_q1", dividend: 5, divisor: 3, label: "Question 1 of 3: Share 5 pizzas among 3 friends" },
-      { id: "b_q2", dividend: 7, divisor: 4, label: "Question 2 of 3: Share 7 pizzas among 4 friends" },
-      { id: "b_q3", dividend: 8, divisor: 5, label: "Question 3 of 3: Share 8 pizzas among 5 friends" }
+      { id: "b_q1", targetDividend: 5, targetDivisor: 3, initDividend: 3, initDivisor: 2, label: "Question 1 of 3: Set sliders to share 5 pizzas among 3 friends" },
+      { id: "b_q2", targetDividend: 7, targetDivisor: 4, initDividend: 4, initDivisor: 3, label: "Question 2 of 3: Set sliders to share 7 pizzas among 4 friends" },
+      { id: "b_q3", targetDividend: 8, targetDivisor: 5, initDividend: 2, initDivisor: 2, label: "Question 3 of 3: Set sliders to share 8 pizzas among 5 friends" }
     ]
   },
   {
@@ -30,9 +30,9 @@ export const simulateStations = [
     subtitle: "Drag the slider — watch the fraction update live!",
     instruction: "Adjust the dividend and divisor sliders to watch instant fraction simplification!",
     questions: [
-      { id: "c_q1", dividend: 8, divisor: 6, label: "Question 1 of 3: Simplify 8 ÷ 6" },
-      { id: "c_q2", dividend: 10, divisor: 4, label: "Question 2 of 3: Simplify 10 ÷ 4" },
-      { id: "c_q3", dividend: 12, divisor: 8, label: "Question 3 of 3: Simplify 12 ÷ 8" }
+      { id: "c_q1", targetDividend: 8, targetDivisor: 6, initDividend: 6, initDivisor: 2, label: "Question 1 of 3: Adjust sliders to solve 8 ÷ 6" },
+      { id: "c_q2", targetDividend: 10, targetDivisor: 4, initDividend: 4, initDivisor: 2, label: "Question 2 of 3: Adjust sliders to solve 10 ÷ 4" },
+      { id: "c_q3", targetDividend: 12, targetDivisor: 8, initDividend: 8, initDivisor: 4, label: "Question 3 of 3: Adjust sliders to solve 12 ÷ 8" }
     ]
   },
   {

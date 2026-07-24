@@ -36,7 +36,6 @@ export function GameProvider({ children }) {
       setStreak(newStreak);
       if (newStreak > maxStreak) setMaxStreak(newStreak);
 
-      // XP calculation: 10 XP base + bonus at streak milestones (3, 5, 8)
       let earnedXp = 10;
       if (newStreak === 3) earnedXp += 5;
       if (newStreak === 5) earnedXp += 10;
@@ -64,6 +63,16 @@ export function GameProvider({ children }) {
         stars: Math.max(prev[worldId]?.stars || 0, starsEarned)
       }
     }));
+  };
+
+  const resetSingleWorld = (worldId) => {
+    setWorldScores(prev => {
+      const updated = { ...prev };
+      delete updated[worldId];
+      return updated;
+    });
+    setHearts(3);
+    setStreak(0);
   };
 
   const resetWorldState = () => {
@@ -98,6 +107,7 @@ export function GameProvider({ children }) {
       setStudentName,
       recordAnswer,
       finishWorldAttempt,
+      resetSingleWorld,
       resetWorldState,
       resetAllGameProgress,
       getTotalStars

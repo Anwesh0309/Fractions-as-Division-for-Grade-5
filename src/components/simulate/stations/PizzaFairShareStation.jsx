@@ -2,38 +2,51 @@ import React, { useState, useEffect } from 'react';
 import FractionDisplay from '../../shared/FractionDisplay';
 import { divideToFraction, randInt } from '../../../engine/fractionMath';
 import { simulateStations } from '../../../data/simulateContent';
-import { Sparkles, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 
 export default function PizzaFairShareStation({ questionIndex = 0, onAnswerSubmit }) {
   const stationData = simulateStations[1];
   const qConfig = stationData.questions[questionIndex] || stationData.questions[0];
 
-  const [dividend, setDividend] = useState(qConfig.dividend);
-  const [divisor, setDivisor] = useState(qConfig.divisor);
+  const [dividend, setDividend] = useState(qConfig.initDividend);
+  const [divisor, setDivisor] = useState(qConfig.initDivisor);
 
   useEffect(() => {
-    setDividend(qConfig.dividend);
-    setDivisor(qConfig.divisor);
+    setDividend(qConfig.initDividend);
+    setDivisor(qConfig.initDivisor);
   }, [questionIndex]);
 
   const res = divideToFraction(dividend, divisor);
+  const targetRes = divideToFraction(qConfig.targetDividend, qConfig.targetDivisor);
 
   const handleNewNumber = () => {
-    setDividend(randInt(3, 8));
+    setDividend(randInt(2, 8));
     setDivisor(randInt(2, 5));
   };
 
   const handleSubmit = () => {
+    const isCorrect = dividend === qConfig.targetDividend && divisor === qConfig.targetDivisor;
     if (onAnswerSubmit) {
-      onAnswerSubmit({
-        isCorrect: true,
-        title: "Correct! 🎉",
-        explanationSteps: [
-          `Sharing ${dividend} pizzas equally among ${divisor} friends:`,
-          `Each friend gets 1 whole pizza + ${res.remainderNumerator}/${res.remainderDenominator} of another pizza!`
-        ],
-        correctAnswer: `${res.whole} ${res.remainderNumerator}/${res.remainderDenominator}`
-      });
+      if (isCorrect) {
+        onAnswerSubmit({
+          isCorrect: true,
+          title: "Correct! 🎉",
+          explanationSteps: [
+            `Sharing ${qConfig.targetDividend} pizzas among ${qConfig.targetDivisor} friends:`,
+            `Each friend gets ${targetRes.whole} whole + ${targetRes.remainderNumerator}/${targetRes.remainderDenominator} slice!`
+          ],
+          correctAnswer: `${targetRes.whole} ${targetRes.remainderNumerator}/${targetRes.remainderDenominator}`
+        });
+      } else {
+        onAnswerSubmit({
+          isCorrect: false,
+          title: "Not quite!",
+          explanationSteps: [
+            `Target: ${qConfig.targetDividend} pizzas ÷ ${qConfig.targetDivisor} friends`,
+            `Adjust the sliders to match ${qConfig.targetDividend} pizzas and ${qConfig.targetDivisor} friends!`
+          ]
+        });
+      }
     }
   };
 
@@ -95,11 +108,11 @@ export default function PizzaFairShareStation({ questionIndex = 0, onAnswerSubmi
         </div>
       </div>
 
-      {/* Bottom Status Chip & Controls matching Screenshot 3 */}
+      {/* Bottom Status Chip & Controls */}
       <div className="w-full bg-black/40 border border-white/10 rounded-2xl p-2.5 flex items-center justify-between">
         <div className="px-3 py-1 rounded-full bg-pink-500/20 border border-pink-500/40 text-pink-300 text-xs font-black flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-pink-400 animate-pulse" />
-          <span>Fair Share: {res.whole} whole + {res.remainderNumerator}/{res.remainderDenominator} slice</span>
+          <span>Target: {qConfig.targetDividend} ÷ {qConfig.targetDivisor}</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -108,7 +121,7 @@ export default function PizzaFairShareStation({ questionIndex = 0, onAnswerSubmi
             className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1 transition-colors"
           >
             <RefreshCw className="w-3.5 h-3.5" />
-            <span>New Number</span>
+            <span>Reset</span>
           </button>
           <button
             onClick={handleSubmit}

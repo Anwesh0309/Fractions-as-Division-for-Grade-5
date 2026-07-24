@@ -8,7 +8,7 @@ import FeedbackModal from '../shared/FeedbackModal';
 import { speakText } from '../../utils/audio';
 
 export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }) {
-  const { hearts, recordAnswer, finishWorldAttempt, resetWorldState, worldScores } = useGame();
+  const { hearts, recordAnswer, finishWorldAttempt, resetSingleWorld, resetWorldState, worldScores } = useGame();
   const world = worldsList.find(w => w.id === worldId) || worldsList[0];
 
   const [questions, setQuestions] = useState([]);
@@ -17,7 +17,6 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
   const [isAnswered, setIsAnswered] = useState(false);
   const [correctCount, setCorrectCount] = useState(0);
   const [feedback, setFeedback] = useState(null);
-  const [isFailedRetry, setIsFailedRetry] = useState(false);
 
   useEffect(() => {
     resetWorldState();
@@ -25,50 +24,20 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
     setQuestions(generated);
     setCurrentIndex(0);
     setCorrectCount(0);
-    setIsFailedRetry(false);
   }, [worldId]);
 
   const currentQuestion = questions[currentIndex];
 
   useEffect(() => {
     if (hearts <= 0) {
-      // 3 Hearts Lost! Check if student reached >= 4 correct answers
-      if (correctCount >= 4) {
-        finishWorldAttempt(worldId, correctCount, questions.length || 10);
-        if (onBackToWorlds) onBackToWorlds();
-      } else {
-        // Failed attempt with < 4 correct answers -> Must retry world!
-        setIsFailedRetry(true);
+      // User lost all 3 hearts!
+      // Teleport back to World List & reset ONLY the ongoing lost world state
+      resetSingleWorld(worldId);
+      if (onBackToWorlds) {
+        onBackToWorlds();
       }
     }
   }, [hearts]);
-
-  if (isFailedRetry) {
-    return (
-      <div className="flex-1 flex flex-col items-center justify-center p-4 max-w-md mx-auto text-center z-10">
-        <div className="glass-panel bg-[#2a1324]/95 border-2 border-rose-500 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-4">
-          <div className="text-5xl animate-bounce">💔</div>
-          <h3 className="text-2xl font-black text-rose-300">3 Hearts Lost!</h3>
-          <p className="text-sm font-bold text-slate-200">
-            You earned <span className="text-amber-300 font-extrabold">{correctCount}</span> correct answers. You need at least <span className="text-emerald-400 font-extrabold">4 correct answers</span> to unlock the next world!
-          </p>
-          <button
-            onClick={() => {
-              resetWorldState();
-              const generated = generateWorldQuestions(worldId, 10);
-              setQuestions(generated);
-              setCurrentIndex(0);
-              setCorrectCount(0);
-              setIsFailedRetry(false);
-            }}
-            className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-black text-base shadow-glow-rose hover:scale-105 transition-all"
-          >
-            🔄 Retry World {worldId}
-          </button>
-        </div>
-      </div>
-    );
-  }
 
   if (!currentQuestion) return null;
 
@@ -86,7 +55,7 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
       setFeedback({
         isCorrect: true,
         title: "Correct! 🎉",
-        explanationSteps: [`The sequence is: ${currentQuestion.correctAnswer}`]
+        explanationSteps: [`The answer is: ${currentQuestion.correctAnswer}`]
       });
     } else {
       speakText("Not quite!");
@@ -106,20 +75,21 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
     if (currentIndex < questions.length - 1) {
       setCurrentIndex(prev => prev + 1);
     } else {
-      // Completed all 10 questions!
+      // Completed all 10 questions of the world!
       const finalCorrect = correctCount + (questions[currentIndex]?.options[selectedOptionIndex]?.isCorrect ? 1 : 0);
       if (finalCorrect >= 4) {
         finishWorldAttempt(worldId, finalCorrect, questions.length);
-        if (onBackToWorlds) onBackToWorlds();
       } else {
-        setIsFailedRetry(true);
+        // Did not reach 4 correct answers -> Reset ongoing world
+        resetSingleWorld(worldId);
       }
+      if (onBackToWorlds) onBackToWorlds();
     }
   };
 
   return (
     <div className="flex-1 flex flex-col justify-between items-center w-full h-full overflow-hidden select-none z-10 px-4 py-2">
-      {/* HUD Header matching Screenshot */}
+      {/* HUD Header */}
       <HUD
         questionIndex={currentIndex}
         totalQuestions={questions.length}
@@ -127,7 +97,7 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
         starsCount={worldScores[worldId]?.stars || 0}
       />
 
-      {/* Main Question Card matching Screenshot */}
+      {/* Main Question Card */}
       <div className="max-w-2xl mx-auto w-full flex-1 glass-panel bg-[#1c1238]/95 border border-white/15 rounded-3xl p-6 sm:p-8 flex flex-col justify-between items-center text-center shadow-2xl my-2 relative min-h-[380px]">
         {/* Question Text Centered */}
         <div className="my-auto">

@@ -8,32 +8,45 @@ export default function BarSplitterStation({ questionIndex = 0, onAnswerSubmit }
   const stationData = simulateStations[0];
   const qConfig = stationData.questions[questionIndex] || stationData.questions[0];
 
-  const [dividend, setDividend] = useState(qConfig.dividend);
-  const [divisor, setDivisor] = useState(qConfig.divisor);
+  const [dividend, setDividend] = useState(qConfig.initDividend);
+  const [divisor, setDivisor] = useState(qConfig.initDivisor);
 
   useEffect(() => {
-    setDividend(qConfig.dividend);
-    setDivisor(qConfig.divisor);
+    setDividend(qConfig.initDividend);
+    setDivisor(qConfig.initDivisor);
   }, [questionIndex]);
 
   const res = divideToFraction(dividend, divisor);
+  const targetRes = divideToFraction(qConfig.targetDividend, qConfig.targetDivisor);
 
   const handleNewNumber = () => {
-    setDividend(randInt(5, 12));
+    setDividend(randInt(3, 12));
     setDivisor(randInt(2, 6));
   };
 
   const handleSubmit = () => {
+    const isCorrect = dividend === qConfig.targetDividend && divisor === qConfig.targetDivisor;
     if (onAnswerSubmit) {
-      onAnswerSubmit({
-        isCorrect: true,
-        title: "Correct! 🎉",
-        explanationSteps: [
-          `${dividend} whole bar units divided into ${divisor} equal parts gives:`,
-          `${dividend} ÷ ${divisor} = ${res.numerator}/${res.denominator} = ${res.whole} ${res.remainderNumerator}/${res.remainderDenominator}`
-        ],
-        correctAnswer: `${res.whole} ${res.remainderNumerator}/${res.remainderDenominator}`
-      });
+      if (isCorrect) {
+        onAnswerSubmit({
+          isCorrect: true,
+          title: "Correct! 🎉",
+          explanationSteps: [
+            `${qConfig.targetDividend} whole bar units divided into ${qConfig.targetDivisor} equal parts:`,
+            `${qConfig.targetDividend} ÷ ${qConfig.targetDivisor} = ${targetRes.numerator}/${targetRes.denominator} = ${targetRes.whole} ${targetRes.remainderNumerator}/${targetRes.remainderDenominator}`
+          ],
+          correctAnswer: `${targetRes.whole} ${targetRes.remainderNumerator}/${targetRes.remainderDenominator}`
+        });
+      } else {
+        onAnswerSubmit({
+          isCorrect: false,
+          title: "Not quite!",
+          explanationSteps: [
+            `Target: ${qConfig.targetDividend} ÷ ${qConfig.targetDivisor}`,
+            `Set dividend to ${qConfig.targetDividend} and divisor to ${qConfig.targetDivisor}!`
+          ]
+        });
+      }
     }
   };
 
@@ -100,12 +113,11 @@ export default function BarSplitterStation({ questionIndex = 0, onAnswerSubmit }
         </div>
       </div>
 
-      {/* Bottom Status Chip & Action Controls matching Screenshot 3 */}
+      {/* Bottom Status Chip & Action Controls */}
       <div className="w-full bg-black/40 border border-white/10 rounded-2xl p-2.5 flex items-center justify-between">
-        {/* Left Status Chip matching screenshot 3 (red/yellow/green indicator dot) */}
         <div className="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-black flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-          <span>Express as a fraction: {dividend} ÷ {divisor} = {res.numerator}/{res.denominator}</span>
+          <span>Target: {qConfig.targetDividend} ÷ {qConfig.targetDivisor}</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -114,7 +126,7 @@ export default function BarSplitterStation({ questionIndex = 0, onAnswerSubmit }
             className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1 transition-colors"
           >
             <RefreshCw className="w-3.5 h-3.5" />
-            <span>New Number</span>
+            <span>Reset</span>
           </button>
           <button
             onClick={handleSubmit}
