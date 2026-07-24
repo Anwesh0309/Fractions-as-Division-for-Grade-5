@@ -47,14 +47,18 @@ function MainApp() {
   const showChrome = currentPhase !== 'intro';
 
   return (
-    <div className="h-screen w-screen flex flex-col justify-between overflow-hidden relative bg-[#1a1130]">
-      {/* Background Oversized Math Glyphs */}
-      <div className="bg-glyph top-12 left-10 text-9xl opacity-5">¾</div>
-      <div className="bg-glyph bottom-10 right-10 text-[10rem] opacity-5">7÷4</div>
-      <div className="bg-glyph top-1/3 right-12 text-8xl opacity-5">a/b</div>
-      <div className="bg-glyph bottom-1/3 left-12 text-8xl opacity-5">1 ¾</div>
+    <div className="h-screen w-screen flex flex-col justify-between overflow-hidden relative bg-radial from-[#2c1454] via-[#180a38] to-[#0d0422]">
+      {/* Floating Translucent Number Watermarks matching screenshot */}
+      <div className="bg-glyph top-6 left-12 text-7xl">54</div>
+      <div className="bg-glyph top-8 left-1/4 text-6xl">91</div>
+      <div className="bg-glyph top-5 left-1/3 text-5xl">11</div>
+      <div className="bg-glyph top-6 left-2/5 text-6xl">66</div>
+      <div className="bg-glyph top-4 left-1/2 text-7xl">90</div>
+      <div className="bg-glyph top-7 right-1/3 text-6xl">64</div>
+      <div className="bg-glyph top-5 right-1/4 text-5xl">30</div>
+      <div className="bg-glyph top-6 right-12 text-7xl">90</div>
 
-      {/* Header Chrome Controls (Home, 5-Phase Tracker Bar, Mute Toggle) - Shown for all active phases */}
+      {/* Header Chrome Controls (Home, 5-Phase Tracker Bar, Mute Toggle) */}
       {showChrome && <HeaderChrome />}
 
       {/* Main Phase Viewport Container */}
