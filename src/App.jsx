@@ -4,6 +4,7 @@ import { GameProvider } from './context/GameContext';
 import PhaseTrackerBar from './components/shared/PhaseTrackerBar';
 import HeaderChrome from './components/shared/HeaderChrome';
 import OnboardingModal from './components/onboarding/OnboardingModal';
+import IntroScreen from './components/intro/IntroScreen';
 import WonderScreen from './components/wonder/WonderScreen';
 import StoryCarousel from './components/story/StoryCarousel';
 import SimulateScreen from './components/simulate/SimulateScreen';
@@ -18,6 +19,8 @@ function MainApp() {
 
   const renderActivePhase = () => {
     switch (currentPhase) {
+      case 'intro':
+        return <IntroScreen />;
       case 'wonder':
         return <WonderScreen />;
       case 'story':
@@ -38,7 +41,7 @@ function MainApp() {
       case 'reflect':
         return <ReflectScreen onOpenOnboarding={() => setIsOnboardingOpen(true)} />;
       default:
-        return <WonderScreen />;
+        return <IntroScreen />;
     }
   };
 
@@ -50,7 +53,7 @@ function MainApp() {
       <div className="bg-glyph top-1/3 right-12 text-8xl opacity-5">a/b</div>
       <div className="bg-glyph bottom-1/3 left-12 text-8xl opacity-5">1 ¾</div>
 
-      {/* Top Persistent Phase Tracker Bar */}
+      {/* Top Persistent Phase Tracker Bar (01 Intro -> 06 Reflect) */}
       <PhaseTrackerBar />
 
       {/* Header Chrome Controls (Home, Curriculum Badge, Mute) */}

@@ -1,13 +1,14 @@
 import React from 'react';
 import { useJourney } from '../../context/JourneyContext';
-import { Check, Lock, Sparkles } from 'lucide-react';
+import { Check, Lock } from 'lucide-react';
 
 const phaseList = [
-  { id: 'wonder', num: '01', label: 'Wonder' },
-  { id: 'story', num: '02', label: 'Story' },
-  { id: 'simulate', num: '03', label: 'Simulate' },
-  { id: 'play', num: '04', label: 'Play' },
-  { id: 'reflect', num: '05', label: 'Reflect' },
+  { id: 'intro', num: '01', label: 'Intro' },
+  { id: 'wonder', num: '02', label: 'Wonder' },
+  { id: 'story', num: '03', label: 'Story' },
+  { id: 'simulate', num: '04', label: 'Simulate' },
+  { id: 'play', num: '05', label: 'Play' },
+  { id: 'reflect', num: '06', label: 'Reflect' },
 ];
 
 export default function PhaseTrackerBar() {

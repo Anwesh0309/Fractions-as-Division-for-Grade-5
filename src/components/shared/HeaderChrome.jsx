@@ -15,9 +15,9 @@ export default function HeaderChrome({ onOpenOnboarding }) {
 
   return (
     <div className="w-full flex items-center justify-between px-4 py-2 z-30 shrink-0">
-      {/* Home / Onboarding Button */}
+      {/* Home Button -> Navigates to Intro Phase */}
       <button
-        onClick={onOpenOnboarding || (() => setCurrentPhase('wonder'))}
+        onClick={() => setCurrentPhase('intro')}
         className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-bold transition-all shadow-md active:scale-95"
       >
         <Home className="w-4 h-4 text-[#f5a623]" />
