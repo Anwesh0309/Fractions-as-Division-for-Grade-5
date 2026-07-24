@@ -31,9 +31,9 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
 
   useEffect(() => {
     if (hearts <= 0) {
-      // Out of lives, end attempt early
+      // Out of lives, record attempt
       finishWorldAttempt(worldId, correctCount, questions.length || 10);
-      if (onFinishPlay) onFinishPlay();
+      if (onBackToWorlds) onBackToWorlds();
     }
   }, [hearts]);
 
@@ -55,7 +55,7 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
       speakText("Let's review why division gives us a fraction!");
       setFeedback({
         isCorrect: false,
-        title: "⚠️ Let's Check Your Fraction!",
+        title: "Not quite!",
         explanationSteps: [
           `Question: ${currentQuestion.questionText}`,
           `Remember: a ÷ b is written directly as the fraction a/b.`
@@ -73,14 +73,14 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
     if (currentIndex < questions.length - 1) {
       setCurrentIndex(prev => prev + 1);
     } else {
-      // Completed all 10 questions!
+      // Completed all 10 questions of this world!
       finishWorldAttempt(worldId, correctCount + 1, questions.length);
       if (onBackToWorlds) onBackToWorlds();
     }
   };
 
   return (
-    <div className="flex-1 flex flex-col justify-between items-center w-full h-full overflow-hidden select-none">
+    <div className="flex-1 flex flex-col justify-between items-center w-full h-full overflow-hidden select-none z-10">
       {/* HUD Header */}
       <HUD
         questionIndex={currentIndex}
@@ -95,7 +95,7 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
       <div className="max-w-4xl mx-auto w-full flex-1 glass-panel rounded-3xl p-6 flex flex-col justify-between border-2 border-white/20 shadow-glow-purple my-2 relative">
         {/* Question Text */}
         <div className="bg-black/40 rounded-2xl p-5 border border-white/10 text-center my-2">
-          <span className="text-xs font-black uppercase tracking-widest text-amber-400">
+          <span className="text-xs font-black uppercase tracking-widest text-[#facc15]">
             Question {currentIndex + 1} of {questions.length}
           </span>
           <h3 className="text-xl sm:text-2xl md:text-3xl font-black text-white leading-relaxed mt-1">
@@ -125,6 +125,7 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
         explanationSteps={feedback?.explanationSteps}
         correctAnswer={feedback?.correctAnswer}
         onClose={advanceToNext}
+        autoCloseMs={3000}
       />
     </div>
   );
