@@ -45,6 +45,8 @@ function MainApp() {
     }
   };
 
+  const showNavBar = currentPhase !== 'intro';
+
   return (
     <div className="h-screen w-screen flex flex-col justify-between overflow-hidden relative bg-[#1a1130]">
       {/* Background Oversized Math Glyphs */}
@@ -53,8 +55,8 @@ function MainApp() {
       <div className="bg-glyph top-1/3 right-12 text-8xl opacity-5">a/b</div>
       <div className="bg-glyph bottom-1/3 left-12 text-8xl opacity-5">1 ¾</div>
 
-      {/* Top Persistent Phase Tracker Bar (01 Intro -> 06 Reflect) */}
-      <PhaseTrackerBar />
+      {/* Top Persistent Phase Tracker Bar (Hidden during Intro Phase) */}
+      {showNavBar && <PhaseTrackerBar />}
 
       {/* Header Chrome Controls (Home, Curriculum Badge, Mute) */}
       <HeaderChrome onOpenOnboarding={() => setIsOnboardingOpen(true)} />
