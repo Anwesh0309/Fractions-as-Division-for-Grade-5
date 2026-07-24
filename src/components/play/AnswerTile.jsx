@@ -1,17 +1,16 @@
 import React from 'react';
 import FractionDisplay from '../shared/FractionDisplay';
-import { Check, X } from 'lucide-react';
 
 export default function AnswerTile({ option, isSelected, isAnswered, onClick }) {
-  let stateStyle = "glass-card-interactive border-white/20 text-white hover:border-amber-400";
+  let stateStyle = "bg-[#2a1b54]/80 border-white/15 text-white hover:border-[#facc15] hover:bg-[#342266]";
 
   if (isAnswered) {
     if (option.isCorrect) {
-      stateStyle = "bg-emerald-500/30 border-2 border-emerald-400 text-emerald-200 shadow-glow-emerald scale-[1.02]";
+      stateStyle = "bg-[#38a169] border-2 border-emerald-400 text-white shadow-glow-emerald scale-[1.02]";
     } else if (isSelected) {
-      stateStyle = "bg-rose-500/30 border-2 border-rose-500 text-rose-200 shadow-glow-rose";
+      stateStyle = "bg-[#e53e3e] border-2 border-rose-400 text-white shadow-glow-rose";
     } else {
-      stateStyle = "bg-white/5 border-white/5 text-white/40 opacity-50";
+      stateStyle = "bg-white/5 border-white/5 text-white/30 opacity-40";
     }
   }
 
@@ -38,25 +37,9 @@ export default function AnswerTile({ option, isSelected, isAnswered, onClick }) 
     <button
       onClick={onClick}
       disabled={isAnswered}
-      className={`w-full h-24 sm:h-28 rounded-2xl p-4 flex items-center justify-between border-2 transition-all duration-200 shadow-md ${stateStyle}`}
+      className={`w-full h-16 sm:h-20 rounded-2xl p-4 flex items-center justify-center border-2 transition-all duration-200 shadow-md ${stateStyle}`}
     >
-      <div className="flex-1 flex justify-center items-center">
-        {renderContent()}
-      </div>
-
-      {isAnswered && (
-        <div className="shrink-0 ml-2">
-          {option.isCorrect ? (
-            <div className="w-8 h-8 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center">
-              <Check className="w-5 h-5 stroke-[3]" />
-            </div>
-          ) : isSelected ? (
-            <div className="w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center">
-              <X className="w-5 h-5 stroke-[3]" />
-            </div>
-          ) : null}
-        </div>
-      )}
+      {renderContent()}
     </button>
   );
 }

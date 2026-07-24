@@ -8,15 +8,15 @@ export default function WorldSelectScreen({ onSelectWorld }) {
   const { worldScores } = useGame();
   const { completePhase, setCurrentPhase } = useJourney();
 
-  // Check if a world is unlocked (World 1 is unlocked; World N unlocks after World N-1 is attempted)
+  // Check if a world is unlocked (World 1 is unlocked; World N unlocks if World N-1 has >= 4 correct answers)
   const isWorldUnlocked = (worldId) => {
     if (worldId === 1) return true;
     const prevScore = worldScores[worldId - 1];
-    return prevScore && prevScore.total > 0;
+    return prevScore && prevScore.correct >= 4;
   };
 
-  // Check if all 10 worlds have been completed/attempted
-  const all10Completed = worldsList.every(w => worldScores[w.id] && worldScores[w.id].total > 0);
+  // Check if all 10 worlds have been completed/unlocked with >= 4 correct answers
+  const all10Completed = worldsList.every(w => worldScores[w.id] && worldScores[w.id].correct >= 4);
 
   const handleFinishPlayPhase = () => {
     completePhase('play');
