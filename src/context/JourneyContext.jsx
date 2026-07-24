@@ -21,7 +21,14 @@ const INITIAL_COMPLETIONS = {
 };
 
 export function JourneyProvider({ children }) {
-  // Always reset to intro phase on fresh entry
+  // Clear any existing localStorage progress on entry so user starts 100% fresh
+  useEffect(() => {
+    localStorage.removeItem('intellia_unlocked_phases');
+    localStorage.removeItem('intellia_completed_phases');
+    localStorage.removeItem('intellia_unlocked_phases_v2');
+    localStorage.removeItem('intellia_completed_phases_v2');
+  }, []);
+
   const [currentPhase, setCurrentPhase] = useState('intro');
   const [unlockedPhases, setUnlockedPhases] = useState(INITIAL_UNLOCKS);
   const [completedPhases, setCompletedPhases] = useState(INITIAL_COMPLETIONS);
@@ -68,6 +75,8 @@ export function JourneyProvider({ children }) {
     setUnlockedPhases(INITIAL_UNLOCKS);
     setCompletedPhases(INITIAL_COMPLETIONS);
     setSimulateStationsVisited({ A: false, B: false, C: false, D: false });
+    localStorage.removeItem('intellia_unlocked_phases');
+    localStorage.removeItem('intellia_completed_phases');
     localStorage.removeItem('intellia_unlocked_phases_v2');
     localStorage.removeItem('intellia_completed_phases_v2');
   };

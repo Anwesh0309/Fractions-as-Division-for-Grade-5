@@ -3,32 +3,19 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 const GameContext = createContext();
 
 export function GameProvider({ children }) {
-  const [xp, setXp] = useState(() => {
-    return parseInt(localStorage.getItem('intellia_xp') || '0', 10);
-  });
+  // Clear any existing localStorage game state on entry
+  useEffect(() => {
+    localStorage.removeItem('intellia_xp');
+    localStorage.removeItem('intellia_world_scores');
+  }, []);
+
+  const [xp, setXp] = useState(0);
   const [hearts, setHearts] = useState(3);
   const [streak, setStreak] = useState(0);
   const [maxStreak, setMaxStreak] = useState(0);
   const [currentWorldId, setCurrentWorldId] = useState(1);
-  const [worldScores, setWorldScores] = useState(() => {
-    const saved = localStorage.getItem('intellia_world_scores');
-    return saved ? JSON.parse(saved) : {};
-  });
-  const [studentName, setStudentName] = useState(() => {
-    return localStorage.getItem('intellia_student_name') || "Aarav";
-  });
-
-  useEffect(() => {
-    localStorage.setItem('intellia_xp', xp.toString());
-  }, [xp]);
-
-  useEffect(() => {
-    localStorage.setItem('intellia_world_scores', JSON.stringify(worldScores));
-  }, [worldScores]);
-
-  useEffect(() => {
-    localStorage.setItem('intellia_student_name', studentName);
-  }, [studentName]);
+  const [worldScores, setWorldScores] = useState({});
+  const [studentName, setStudentName] = useState("Alex");
 
   const recordAnswer = (isCorrect, worldId) => {
     if (isCorrect) {
