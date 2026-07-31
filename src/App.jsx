@@ -44,7 +44,7 @@ function MainApp() {
     }
   };
 
-  const showChrome = currentPhase !== 'intro';
+  const showChrome = true;
 
   return (
     <div

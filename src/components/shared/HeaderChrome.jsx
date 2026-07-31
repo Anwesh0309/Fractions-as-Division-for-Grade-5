@@ -16,7 +16,7 @@ export default function HeaderChrome() {
 
   return (
     <div className="w-full flex items-center justify-between px-4 sm:px-6 py-3 z-40 shrink-0 select-none">
-      {/* Top Left Controls: Home & Mute Button */}
+      {/* Top Left Controls: Home Button */}
       <div className="flex items-center gap-2">
         <button
           onClick={() => setCurrentPhase('intro')}
@@ -25,10 +25,15 @@ export default function HeaderChrome() {
           <span className="text-base">🏡</span>
           <span>Home</span>
         </button>
+      </div>
+
+      {/* Top Center: 5-Phase Navigation Bar with Mute Button right beside it */}
+      <div className="flex items-center gap-2 sm:gap-3">
+        <PhaseTrackerBar />
 
         <button
           onClick={handleToggleMute}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1f153d]/90 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-extrabold shadow-lg transition-all active:scale-95 cursor-pointer"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#180e33]/90 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-extrabold shadow-xl backdrop-blur-md transition-all active:scale-95 cursor-pointer shrink-0"
           title={muted ? "Unmute Narration" : "Mute Narration"}
         >
           {muted ? (
@@ -44,9 +49,6 @@ export default function HeaderChrome() {
           )}
         </button>
       </div>
-
-      {/* Top Center: 5-Phase Navigation Bar (Practice Phase) */}
-      <PhaseTrackerBar />
 
       {/* Top Right Spacer for symmetry */}
       <div className="w-20 hidden sm:block" />

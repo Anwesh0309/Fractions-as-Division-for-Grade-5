@@ -18,14 +18,16 @@ export default function SimulateScreen() {
   const activeStationIndex = stationIds.indexOf(activeTab);
   const currentStation = simulateStations.find(s => s.id === activeTab) || simulateStations[0];
 
-  // Trigger narration for current station subtitle
+  // Trigger narration for current station subtitle or question prompt
   useEffect(() => {
     stopAudio();
     if (currentStation) {
-      speakText(currentStation.subtitle);
+      const activeQ = currentStation.questions?.[questionIndex];
+      const textToSpeak = activeQ?.questionText || activeQ?.label || currentStation.subtitle;
+      speakText(textToSpeak);
     }
     return () => stopAudio();
-  }, [activeTab]);
+  }, [activeTab, questionIndex]);
 
   const handleTabChange = (tabId) => {
     stopAudio();

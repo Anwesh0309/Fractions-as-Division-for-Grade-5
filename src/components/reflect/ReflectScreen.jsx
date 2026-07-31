@@ -6,20 +6,12 @@ import MascotBubble from '../shared/MascotBubble';
 import CertificateModal from './CertificateModal';
 import confetti from 'canvas-confetti';
 import { Trophy, Star, Flame, Zap, RefreshCw, Home, Award, X } from 'lucide-react';
+import { speakText, stopAudio } from '../../utils/audio';
 
 export default function ReflectScreen({ onOpenOnboarding }) {
   const { xp, maxStreak, worldScores, getTotalStars, resetWorldState } = useGame();
   const { resetJourney, setCurrentPhase } = useJourney();
   const [showCertificate, setShowCertificate] = useState(false);
-
-  useEffect(() => {
-    // Trigger celebratory confetti particle burst
-    confetti({
-      particleCount: 120,
-      spread: 80,
-      origin: { y: 0.6 }
-    });
-  }, []);
 
   // Calculate overall performance metrics
   const playedWorlds = Object.values(worldScores);
@@ -31,12 +23,24 @@ export default function ReflectScreen({ onOpenOnboarding }) {
 
   const getMascotComment = () => {
     if (overallAccuracy >= 80) {
-      return "Outstanding fair-sharing! You mastered Fractions as Division! 🍕🏆";
+      return "Outstanding fair-sharing! You mastered Fractions as Division!";
     } else if (overallAccuracy >= 50) {
-      return "Good start! Try again to improve! 📚";
+      return "Good start! Try again to improve!";
     }
-    return "Good start! Try again to improve! 📚";
+    return "Good start! Try again to improve!";
   };
+
+  useEffect(() => {
+    stopAudio();
+    speakText("Journey Complete!");
+    // Trigger celebratory confetti particle burst
+    confetti({
+      particleCount: 120,
+      spread: 80,
+      origin: { y: 0.6 }
+    });
+    return () => stopAudio();
+  }, []);
 
   const handlePlayAgain = () => {
     resetWorldState();

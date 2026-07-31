@@ -1,6 +1,8 @@
 import { audioMap } from './audioMap';
 
 let currentAudio = null;
+let activeFetchController = null;
+let currentRequestId = 0;
 let isAudioMuted = false;
 let pausedAudioInfo = null;
 
@@ -8,20 +10,8 @@ export function setMuteState(muted) {
   isAudioMuted = muted;
 
   if (muted) {
-    // Save state on mute
-    if (currentAudio) {
-      try {
-        pausedAudioInfo = {
-          src: currentAudio.src,
-          currentTime: currentAudio.currentTime
-        };
-        currentAudio.pause();
-      } catch (e) {
-        // ignore
-      }
-    }
+    stopAudio();
   } else {
-    // Resume state on unmute
     if (pausedAudioInfo && pausedAudioInfo.src) {
       try {
         const audio = new Audio(pausedAudioInfo.src);
@@ -43,13 +33,25 @@ export function isMuted() {
   return isAudioMuted;
 }
 
-// Stop any currently playing audio immediately to guarantee NO OVERLAP when skipping sections/phases
+// Stop any currently playing audio immediately and abort any pending fetches to guarantee ZERO OVERLAP
 export function stopAudio() {
   pausedAudioInfo = null;
+  currentRequestId++; // Invalidate pending async calls
+
+  if (activeFetchController) {
+    try {
+      activeFetchController.abort();
+    } catch (e) {
+      // ignore
+    }
+    activeFetchController = null;
+  }
+
   if (currentAudio) {
     try {
       currentAudio.pause();
       currentAudio.currentTime = 0;
+      currentAudio.src = '';
     } catch (e) {
       // ignore
     }
@@ -57,11 +59,18 @@ export function stopAudio() {
   }
 }
 
+function cleanTextForMap(text) {
+  if (!text) return "";
+  return text
+    .replace(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}*_#✨💡🎉🍕🍫🎀🧃🍞🐔📏🔢🌴🏰🎗️"]/gu, '')
+    .trim();
+}
+
 // Formatter for natural ElevenLabs math pronunciation
 function formatForPronunciation(text) {
   if (!text) return "";
   return text
-    .replace(/[*_#✨💡🎉🍕🍫🎀🧃🍞🐔📏🔢🌴🏰]/g, '')
+    .replace(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}*_#✨💡🎉🍕🍫🎀🧃🍞🐔📏🔢🌴🏰🎗️"]/gu, '')
     .replace(/\b1 ¾\b/g, "1 and 3 fourths")
     .replace(/\b2 ½\b/g, "2 and a half")
     .replace(/\b1 ⅔\b/g, "1 and 2 thirds")
@@ -80,26 +89,29 @@ function formatForPronunciation(text) {
 
 export async function speakText(text, onEndCallback) {
   if (!text) return;
-  
-  // 1. Immediately stop any currently playing audio track to prevent any overlap
+
+  // 1. Immediately stop any currently playing or pending audio track
   stopAudio();
 
   if (isAudioMuted) return;
 
-  const cleanText = text.replace(/[*_#✨💡🎉🍕🍫🎀🧃🍞🐔📏🔢🌴🏰]/g, '').trim();
+  const requestId = currentRequestId;
+  const cleanKey = cleanTextForMap(text);
 
-  // 2. Check pre-generated ElevenLabs audio map
-  if (audioMap[cleanText]) {
-    const audioPath = `/assets/audio/${audioMap[cleanText]}`;
+  // 2. Check pre-generated ElevenLabs audio map first
+  if (audioMap[cleanKey]) {
+    const audioPath = `/assets/audio/${audioMap[cleanKey]}`;
     try {
       const audio = new Audio(audioPath);
+      if (requestId !== currentRequestId || isAudioMuted) return;
+
       currentAudio = audio;
       audio.play().catch(e => {
         console.warn("Pre-generated audio play failed:", e);
       });
       audio.onended = () => {
         if (currentAudio === audio) currentAudio = null;
-        if (onEndCallback) onEndCallback();
+        if (onEndCallback && requestId === currentRequestId) onEndCallback();
       };
       return;
     } catch (err) {
@@ -107,13 +119,16 @@ export async function speakText(text, onEndCallback) {
     }
   }
 
-  // 3. Dynamic ElevenLabs TTS Fetch (Voice ID: Xb7hH8MSUJpSbSDYk0k2 - Alice)
+  // 3. Dynamic ElevenLabs TTS Fetch (with cancellation guard)
   const apiKey = import.meta.env.VITE_ELEVENLABS_API_KEY || "sk_45ca46876d7388b8f9039bd913169d0a677d388ca2606ec2";
   const voiceId = import.meta.env.VITE_ELEVENLABS_VOICE_ID || "Xb7hH8MSUJpSbSDYk0k2";
 
   if (apiKey && voiceId) {
     try {
-      const spokenText = formatForPronunciation(cleanText);
+      const controller = new AbortController();
+      activeFetchController = controller;
+
+      const spokenText = formatForPronunciation(cleanKey);
       const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
         method: "POST",
         headers: {
@@ -128,24 +143,37 @@ export async function speakText(text, onEndCallback) {
             similarity_boost: 0.75,
             style: 0.2
           }
-        })
+        }),
+        signal: controller.signal
       });
+
+      activeFetchController = null;
+
+      if (requestId !== currentRequestId || isAudioMuted) return;
 
       if (response.ok) {
         const blob = await response.blob();
         const url = URL.createObjectURL(blob);
         const audio = new Audio(url);
+
+        if (requestId !== currentRequestId || isAudioMuted) {
+          URL.revokeObjectURL(url);
+          return;
+        }
+
         currentAudio = audio;
         audio.play();
         audio.onended = () => {
           if (currentAudio === audio) currentAudio = null;
           URL.revokeObjectURL(url);
-          if (onEndCallback) onEndCallback();
+          if (onEndCallback && requestId === currentRequestId) onEndCallback();
         };
         return;
       }
     } catch (e) {
-      console.warn("ElevenLabs dynamic fetch error:", e);
+      if (e.name !== 'AbortError') {
+        console.warn("ElevenLabs dynamic fetch error:", e);
+      }
     }
   }
 }

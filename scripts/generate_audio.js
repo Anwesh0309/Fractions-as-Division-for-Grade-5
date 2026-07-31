@@ -8,11 +8,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const API_KEY = process.env.VITE_ELEVENLABS_API_KEY || "sk_45ca46876d7388b8f9039bd913169d0a677d388ca2606ec2";
 const VOICE_ID = process.env.VITE_ELEVENLABS_VOICE_ID || "Xb7hH8MSUJpSbSDYk0k2";
 
-// Perfect pronunciation helper for math expressions
+// Perfect 100% pronunciation helper for math expressions
 function formatForPronunciation(text) {
   if (!text) return "";
   return text
-    .replace(/[*_#✨💡🎉🍕🍫🎀🧃🍞🐔📏🔢🌴🏰]/g, '')
+    // Strip emojis and non-speech symbols
+    .replace(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}*_#✨💡🎉🍕🍫🎀🧃🍞🐔📏🔢🌴🏰🎗️"]/gu, '')
+    // Mixed numbers with unicode fractions
     .replace(/\b1 ¾\b/g, "1 and 3 fourths")
     .replace(/\b2 ½\b/g, "2 and a half")
     .replace(/\b1 ⅔\b/g, "1 and 2 thirds")
@@ -34,6 +36,14 @@ function formatForPronunciation(text) {
     .replace(/\b3 ⅘\b/g, "3 and 4 fifths")
     .replace(/\b5 ½\b/g, "5 and a half")
     .replace(/\b5 ¼\b/g, "5 and 1 fourth")
+    // Fraction expressions in parentheses or slash notation like (3/4) ÷ 3 or 7/4
+    .replace(/\(3\/4\)/g, "3 fourths")
+    .replace(/\(1\/4\)/g, "one fourth")
+    .replace(/\(2\/5\)/g, "2 fifths")
+    .replace(/\(4\/5\)/g, "4 fifths")
+    .replace(/\(3\/5\)/g, "3 fifths")
+    .replace(/\(1\/3\)/g, "one third")
+    .replace(/\(1\/2\)/g, "one half")
     .replace(/\b7\/4\b/g, "7 fourths")
     .replace(/\b9\/4\b/g, "9 fourths")
     .replace(/\b5\/3\b/g, "5 thirds")
@@ -50,13 +60,21 @@ function formatForPronunciation(text) {
     .replace(/\b1\/9\b/g, "one ninth")
     .replace(/\b2\/3\b/g, "2 thirds")
     .replace(/\b1\/3\b/g, "one third")
+    .replace(/\b11\/4\b/g, "11 fourths")
+    .replace(/\b13\/6\b/g, "13 sixths")
+    .replace(/\b15\/4\b/g, "15 fourths")
+    .replace(/\b12\/16\b/g, "12 sixteenths")
+    .replace(/\b4\/10\b/g, "4 tenths")
+    .replace(/\b9\/12\b/g, "9 twelfths")
+    .replace(/\b14\/4\b/g, "14 fourths")
     .replace(/ ÷ /g, " divided by ")
     .replace(/ = /g, " equals ")
     .replace(/\ba ÷ b = a\/b\b/g, "a divided by b equals a over b")
+    .replace(/\ba\/b\b/g, "a over b")
     .trim();
 }
 
-// Compile all 100 questions from fixed100Questions
+// Compile all 100 questions from fixed100Questions across all 10 worlds
 const questionTexts = [];
 for (let w = 1; w <= 10; w++) {
   const worldList = fixed100Questions[w] || [];
@@ -65,25 +83,20 @@ for (let w = 1; w <= 10; w++) {
 
 // Module static narrations including popup feedback texts
 const staticPhrases = [
-  // Feedback Popups Requested by User
+  // Intro Phase Mascot Line
+  "Hi! I'm Alex. Ready to share?",
+
+  // Feedback Popups
   "That's Right! Keep it up!",
   "Not Quite! Let's try again",
-  "That's Right Keep it up",
-  "Not Quite lets try again",
 
   // Wonder Phase Scenarios
   "3 friends (Alex, Emma, and Lucas) want to share 4 chocolate bars equally. How much chocolate does each friend get?",
-  "What if the bars can't be split into whole pieces?",
   "Mia has 7 metres of colorful ribbon to decorate 4 gift boxes equally. How much ribbon does each gift box receive?",
-  "Will each box get more or less than 1 metre of ribbon?",
   "Oliver baked 5 fresh blueberry pies to share among 2 school picnic tables. How many pies does each table get?",
-  "Can we divide 5 wholes by 2 without any leftovers?",
   "Noah has 3 litres of fresh orange juice to pour equally into 5 tall glasses. How much juice goes into each glass?",
-  "Is each glass filled more or less than 1 full litre?",
   "Sophia and Ethan have 9 square meters of garden plot to split into 4 equal planting sections. What is the area of each section?",
-  "How do we write 9 ÷ 4 as a fraction and mixed number?",
   "Mason has 1/2 of a large pizza and wants to share it equally with his friend Ava. What fraction of the whole pizza does each friend get?",
-  "What happens when you divide a fraction by a whole number?",
   "Hmm... I wonder...",
 
   // Story Phase
@@ -93,24 +106,32 @@ const staticPhrases = [
   "Alex writes the number sentence: 7 ÷ 4 = 7/4 = 1 ¾. He celebrates discovering the rule: division always gives us a fraction!",
 
   // Simulate Phase Station Subtitles
-  "Drag the slider — watch the equal bar partition update live!",
+  "Drag the slider to partition whole bars into equal fraction pieces!",
   "Share whole pizzas fairly among friends and inspect leftover slices!",
   "Drag the slider — watch the fraction update live!",
   "Find the conceptual error in the worked math problem!",
+  "Question 1 of 3: Set sliders to partition 7 bars into 4 parts",
+  "Question 2 of 3: Set sliders to partition 9 bars into 5 parts",
+  "Question 3 of 3: Set sliders to partition 11 bars into 3 parts",
+  "Question 1 of 3: Set sliders to share 5 pizzas among 3 friends",
+  "Question 2 of 3: Set sliders to share 7 pizzas among 4 friends",
+  "Question 3 of 3: Set sliders to share 8 pizzas among 5 friends",
+  "Question 1 of 3: Adjust sliders to solve 8 ÷ 6",
+  "Question 2 of 3: Adjust sliders to solve 10 ÷ 4",
+  "Question 3 of 3: Adjust sliders to solve 12 ÷ 8",
+  "Lucas solved 9 ÷ 4 and wrote:",
+  "Emma solved 3 ÷ 5 and wrote:",
+  "Noah solved (1/3) ÷ 2 and wrote:",
 
-  // World Selection Entry Narration
+  // World Selection Entry Narration & Practice Mode
   "Now you have entered in the worlds zone. Here you will find 10 different worlds with 10 different questions!",
-
-  // Feedback & Celebrations
-  "Correct! 🎉",
-  "Awesome job! That's correct!",
-  "Not quite!",
   "Out of hearts! Teleporting to world list.",
   "You lost all 3 hearts in this world.",
-  "Outstanding fair-sharing! You mastered Fractions as Division!",
-  "Good start! Try again to improve!",
+
+  // Reflect Phase
   "Journey Complete!",
-  "All 10 Worlds Complete!"
+  "Outstanding fair-sharing! You mastered Fractions as Division!",
+  "Good start! Try again to improve!"
 ];
 
 const phrasesToGenerate = Array.from(new Set([...questionTexts, ...staticPhrases]));
@@ -122,7 +143,7 @@ async function generateAudioFiles() {
   }
 
   const audioMap = {};
-  console.log(`Starting ElevenLabs TTS Generation for ${phrasesToGenerate.length} phrases with Voice ID ${VOICE_ID}...`);
+  console.log(`Starting Fresh ElevenLabs TTS Generation for ${phrasesToGenerate.length} phrases with Voice ID ${VOICE_ID}...`);
 
   for (let i = 0; i < phrasesToGenerate.length; i++) {
     const rawText = phrasesToGenerate[i];
@@ -130,7 +151,7 @@ async function generateAudioFiles() {
     const fileName = `narration_${i + 1}.mp3`;
     const filePath = path.join(outputDir, fileName);
 
-    const cleanKey = rawText.replace(/[*_#✨💡🎉🍕🍫🎀🧃🍞🐔📏🔢🌴🏰]/g, '').trim();
+    const cleanKey = rawText.replace(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}*_#✨💡🎉🍕🍫🎀🧃🍞🐔📏🔢🌴🏰🎗️"]/gu, '').trim();
 
     if (fs.existsSync(filePath) && fs.statSync(filePath).size > 1000) {
       audioMap[cleanKey] = fileName;
