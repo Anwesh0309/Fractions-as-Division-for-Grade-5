@@ -5,7 +5,7 @@ import { Volume2, VolumeX } from 'lucide-react';
 import { setMuteState, isMuted } from '../../utils/audio';
 
 export default function HeaderChrome() {
-  const { setCurrentPhase } = useJourney();
+  const { currentPhase, setCurrentPhase } = useJourney();
   const [muted, setMuted] = useState(isMuted());
 
   const handleToggleMute = () => {
@@ -14,22 +14,26 @@ export default function HeaderChrome() {
     setMuteState(nextMute);
   };
 
+  const isIntro = currentPhase === 'intro';
+
   return (
-    <div className="w-full flex items-center justify-between px-4 sm:px-6 py-3 z-40 shrink-0 select-none">
+    <div className={`w-full flex items-center ${isIntro ? 'justify-center' : 'justify-between'} px-4 sm:px-6 py-3 z-40 shrink-0 select-none`}>
       {/* Top Left Controls: Home Button */}
-      <div className="flex items-center gap-2">
-        <button
-          onClick={() => setCurrentPhase('intro')}
-          className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#1f153d]/90 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-extrabold shadow-lg transition-all active:scale-95 cursor-pointer"
-        >
-          <span className="text-base">🏡</span>
-          <span>Home</span>
-        </button>
-      </div>
+      {!isIntro && (
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setCurrentPhase('intro')}
+            className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#1f153d]/90 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-extrabold shadow-lg transition-all active:scale-95 cursor-pointer"
+          >
+            <span className="text-base">🏡</span>
+            <span>Home</span>
+          </button>
+        </div>
+      )}
 
       {/* Top Center: 5-Phase Navigation Bar with Mute Button right beside it */}
       <div className="flex items-center gap-2 sm:gap-3">
-        <PhaseTrackerBar />
+        {!isIntro && <PhaseTrackerBar />}
 
         <button
           onClick={handleToggleMute}
@@ -51,7 +55,7 @@ export default function HeaderChrome() {
       </div>
 
       {/* Top Right Spacer for symmetry */}
-      <div className="w-20 hidden sm:block" />
+      {!isIntro && <div className="w-20 hidden sm:block" />}
     </div>
   );
 }

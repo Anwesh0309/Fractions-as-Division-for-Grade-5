@@ -123,11 +123,11 @@ export default function QuestionScreen({ worldId, onBackToWorlds, onFinishPlay }
         }}
       />
 
-      {/* Main Question Card */}
-      <div className="max-w-2xl mx-auto w-full flex-1 glass-panel bg-[#1c1238]/95 border border-white/15 rounded-3xl p-6 sm:p-8 flex flex-col justify-between items-center text-center shadow-2xl my-2 relative min-h-[380px]">
+      {/* Main Question Card - Single Frame */}
+      <div className="max-w-2xl mx-auto w-full flex-1 glass-panel bg-[#1c1238]/95 border-2 border-white/20 rounded-3xl p-5 sm:p-7 flex flex-col justify-between items-center text-center shadow-2xl my-1 relative overflow-hidden">
         {/* Question Text Centered */}
         <div className="my-auto">
-          <h3 className="text-2xl sm:text-3xl font-black text-white leading-relaxed">
+          <h3 className="text-2xl sm:text-3xl font-black text-white leading-relaxed drop-shadow">
             "{currentQuestion.questionText}"
           </h3>
         </div>

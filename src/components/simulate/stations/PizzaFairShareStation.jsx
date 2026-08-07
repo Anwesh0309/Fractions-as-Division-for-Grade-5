@@ -51,16 +51,16 @@ export default function PizzaFairShareStation({ questionIndex = 0, onAnswerSubmi
   };
 
   return (
-    <div className="w-full flex-1 flex flex-col justify-between items-center space-y-3 max-w-2xl mx-auto">
+    <div className="w-full flex-1 flex flex-col justify-between items-center space-y-2 max-w-2xl mx-auto overflow-hidden">
       {/* Question Label */}
-      <div className="text-xs uppercase font-extrabold text-[#facc15] tracking-wider">
-        {qConfig.label}
+      <div className="text-xs sm:text-sm uppercase font-black text-[#facc15] tracking-wider drop-shadow">
+        🍕 {qConfig.label}
       </div>
 
       {/* Sliders Container */}
-      <div className="w-full grid grid-cols-2 gap-4 bg-black/40 p-3.5 rounded-2xl border border-white/10">
+      <div className="w-full grid grid-cols-2 gap-4 bg-black/50 p-3 rounded-2xl border-2 border-white/15">
         <div>
-          <label className="text-xs uppercase font-extrabold text-amber-300">
+          <label className="text-xs sm:text-sm uppercase font-black text-amber-300">
             Pizzas: {dividend} 🍕
           </label>
           <input
@@ -73,7 +73,7 @@ export default function PizzaFairShareStation({ questionIndex = 0, onAnswerSubmi
           />
         </div>
         <div>
-          <label className="text-xs uppercase font-extrabold text-pink-300">
+          <label className="text-xs sm:text-sm uppercase font-black text-pink-300">
             Friends: {divisor} 👥
           </label>
           <input
@@ -88,44 +88,44 @@ export default function PizzaFairShareStation({ questionIndex = 0, onAnswerSubmi
       </div>
 
       {/* Visual Pizzas Grid */}
-      <div className="w-full bg-[#140b28] p-4 rounded-2xl border border-white/15 text-center flex flex-col items-center justify-center min-h-[140px] shadow-inner">
-        <div className="flex flex-wrap items-center justify-center gap-3 my-2">
+      <div className="w-full bg-[#140b28] p-3 sm:p-4 rounded-2xl border-2 border-white/20 text-center flex flex-col items-center justify-center shadow-inner">
+        <div className="flex flex-wrap items-center justify-center gap-3 my-1">
           {Array.from({ length: dividend }).map((_, idx) => (
             <div key={idx} className="flex flex-col items-center">
-              <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-amber-600 to-amber-400 border-2 border-white flex items-center justify-center text-lg shadow-md">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-tr from-amber-600 to-amber-400 border-2 border-white flex items-center justify-center text-xl shadow-md">
                 🍕
               </div>
-              <span className="text-[10px] text-slate-300 font-bold mt-1">Pizza {idx + 1}</span>
+              <span className="text-[11px] text-white font-black mt-1">Pizza {idx + 1}</span>
             </div>
           ))}
         </div>
 
-        <div className="mt-2 text-xl sm:text-2xl font-black text-white flex items-center gap-3">
+        <div className="mt-2 text-xl sm:text-3xl font-black text-white flex items-center gap-3">
           <span>{dividend} ÷ {divisor} =</span>
-          <FractionDisplay numerator={dividend} denominator={divisor} size="md" colorClass="text-[#facc15]" />
+          <FractionDisplay numerator={dividend} denominator={divisor} size="lg" colorClass="text-[#facc15]" />
           <span>=</span>
-          <FractionDisplay whole={res.whole} numerator={res.remainderNumerator} denominator={res.remainderDenominator} size="md" colorClass="text-emerald-400" />
+          <FractionDisplay whole={res.whole} numerator={res.remainderNumerator} denominator={res.remainderDenominator} size="lg" colorClass="text-emerald-400" />
         </div>
       </div>
 
       {/* Bottom Status Chip & Controls */}
-      <div className="w-full bg-black/40 border border-white/10 rounded-2xl p-2.5 flex items-center justify-between">
-        <div className="px-3 py-1 rounded-full bg-pink-500/20 border border-pink-500/40 text-pink-300 text-xs font-black flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-pink-400 animate-pulse" />
-          <span>Target: {qConfig.targetDividend} ÷ {qConfig.targetDivisor}</span>
+      <div className="w-full bg-black/50 border-2 border-white/15 rounded-2xl p-2.5 flex items-center justify-between">
+        <div className="px-3 py-1.5 rounded-full bg-pink-500/20 border-2 border-pink-500 text-pink-300 text-xs sm:text-sm font-black flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 rounded-full bg-pink-400 animate-pulse" />
+          <span>Target Goal: {qConfig.targetDividend} ÷ {qConfig.targetDivisor}</span>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             onClick={handleNewNumber}
-            className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1 transition-colors"
+            className="px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-black flex items-center gap-1 transition-colors border border-white/10"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
+            <RefreshCw className="w-4 h-4 stroke-[2.5]" />
             <span>Reset</span>
           </button>
           <button
             onClick={handleSubmit}
-            className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 text-xs font-black hover:brightness-110 shadow-md transition-all active:scale-95"
+            className="px-5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 text-xs sm:text-sm font-black hover:brightness-110 shadow-lg transition-all active:scale-95 border border-emerald-200"
           >
             Check Answer
           </button>

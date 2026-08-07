@@ -15,32 +15,32 @@ export default function StoryPanel({ panel }) {
       </div>
 
       {/* Right Column: Title, Paragraph, Highlight Chip, Mascot */}
-      <div className="w-full md:w-1/2 p-6 sm:p-8 flex flex-col justify-between space-y-4 text-left">
-        <div>
+      <div className="w-full md:w-1/2 p-5 sm:p-7 flex flex-col justify-between space-y-3 text-left">
+        <div className="space-y-2">
           {/* Title */}
-          <h3 className="text-2xl sm:text-3xl font-black text-[#facc15] mb-3 tracking-wide">
+          <h3 className="text-2xl sm:text-3xl font-black text-[#facc15] tracking-wide drop-shadow-md">
             {panel.title}
           </h3>
 
           {/* Paragraph Text */}
-          <p className="text-sm sm:text-base font-bold text-slate-100 leading-relaxed">
+          <p className="text-sm sm:text-base font-extrabold text-white leading-relaxed">
             {panel.paragraph}
           </p>
         </div>
 
         {/* Highlight Chip */}
-        <div className="bg-white/10 border border-amber-400/40 px-4 py-3 rounded-2xl text-[#facc15] font-extrabold text-xs sm:text-sm text-center shadow-md">
-          {panel.highlightChip}
+        <div className="bg-amber-400/20 border-2 border-amber-400 px-4 py-2.5 rounded-2xl text-[#facc15] font-black text-xs sm:text-sm text-center shadow-md">
+          💡 {panel.highlightChip}
         </div>
 
         {/* Mascot Avatar & Speech Bubble at Bottom */}
-        <div className="flex items-center gap-3 pt-2">
+        <div className="flex items-center gap-3 pt-1">
           <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-[#f5a623] to-[#ffcf4d] p-0.5 shadow-glow-gold shrink-0">
             <div className="w-full h-full rounded-full bg-[#2b1a4a] flex items-center justify-center text-xl border border-white/20">
               🦁
             </div>
           </div>
-          <div className="bg-white text-slate-900 px-4 py-2 rounded-2xl rounded-tl-none font-bold text-xs sm:text-sm shadow-lg border-2 border-amber-400">
+          <div className="bg-white text-slate-950 px-4 py-2 rounded-2xl rounded-tl-none font-black text-xs sm:text-sm shadow-lg border-2 border-amber-400">
             {panel.mascotComment}
           </div>
         </div>

@@ -95,12 +95,12 @@ export default function SimulateScreen() {
     <div className="flex-1 flex flex-col items-center justify-between px-4 py-2 max-w-4xl mx-auto w-full h-full overflow-hidden select-none z-10">
       {/* 1. Header Section */}
       <div className="text-center my-1">
-        <h2 className="text-2xl sm:text-3xl font-black text-[#facc15] flex items-center justify-center gap-2">
+        <h2 className="text-2xl sm:text-3xl font-black text-[#facc15] flex items-center justify-center gap-2 drop-shadow-md">
           <span>🧪</span>
           <span>Simulate</span>
         </h2>
-        <p className="text-xs sm:text-sm font-semibold text-slate-300">
-          Explore and discover — no wrong answers!
+        <p className="text-xs sm:text-sm font-black text-white mt-0.5">
+          Explore & Discover — Learn division as a fraction!
         </p>
 
         {/* 2. Top Station Sub-Nav Bar */}
@@ -113,18 +113,18 @@ export default function SimulateScreen() {
               <button
                 key={st.id}
                 onClick={() => handleTabChange(st.id)}
-                className={`px-3 py-1.5 rounded-xl flex items-center gap-1.5 text-xs font-black transition-all cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 text-xs sm:text-sm font-black transition-all cursor-pointer border ${
                   isActive
-                    ? 'bg-gradient-to-r from-[#f5a623] to-[#ffcf4d] text-slate-950 shadow-glow-gold scale-105'
+                    ? 'bg-gradient-to-r from-[#f5a623] to-[#ffcf4d] text-slate-950 border-amber-300 shadow-glow-gold scale-105'
                     : isVisited
-                    ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300'
-                    : 'bg-white/10 hover:bg-white/20 border border-white/10 text-white/80'
+                    ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300'
+                    : 'bg-white/15 hover:bg-white/25 border-white/20 text-white'
                 }`}
               >
-                <span className="w-4 h-4 rounded-full bg-black/40 text-white flex items-center justify-center text-[10px] font-black">
+                <span className="w-5 h-5 rounded-full bg-black/40 text-white flex items-center justify-center text-xs font-black">
                   {st.id}
                 </span>
-                <span>{st.icon}</span>
+                <span className="text-base">{st.icon}</span>
                 <span className="hidden sm:inline">{st.name}</span>
               </button>
             );
@@ -132,24 +132,24 @@ export default function SimulateScreen() {
         </div>
       </div>
 
-      {/* 3. Central Simulation Card Box */}
-      <div className="w-full flex-1 glass-panel bg-[#1c1238]/95 border border-white/15 rounded-3xl p-5 sm:p-6 flex flex-col justify-between items-center text-center shadow-2xl relative my-1 overflow-y-auto min-h-[360px]">
-        <div className="w-full text-left mb-2 border-b border-white/10 pb-2 flex items-center justify-between">
+      {/* 3. Central Simulation Card Box - Single Frame (No Scrolling) */}
+      <div className="w-full flex-1 glass-panel bg-[#1c1238]/95 border-2 border-white/20 rounded-3xl p-4 sm:p-6 flex flex-col justify-between items-center text-center shadow-2xl relative my-1 overflow-hidden">
+        <div className="w-full text-left mb-2 border-b-2 border-white/15 pb-2 flex items-center justify-between">
           <div>
             <h3 className="text-xl sm:text-2xl font-black text-[#facc15] flex items-center gap-2">
               <span>{currentStation.icon}</span>
               <span>{currentStation.name}</span>
             </h3>
-            <p className="text-xs font-semibold text-slate-300 mt-0.5">
+            <p className="text-xs sm:text-sm font-extrabold text-white mt-0.5">
               {currentStation.subtitle}
             </p>
           </div>
-          <div className="px-3 py-1 rounded-full bg-white/10 text-xs font-black text-amber-300 border border-white/10">
+          <div className="px-3.5 py-1.5 rounded-full bg-amber-400/20 text-xs sm:text-sm font-black text-amber-300 border-2 border-amber-400/50 shrink-0">
             Question {questionIndex + 1} of 3
           </div>
         </div>
 
-        <div className="w-full flex-1 flex flex-col items-center justify-center my-1">
+        <div className="w-full flex-1 flex flex-col items-center justify-center my-1 overflow-hidden">
           {renderStationContent()}
         </div>
       </div>
